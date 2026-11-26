@@ -6,14 +6,14 @@
  * SHIPTYPE.Vnn.  Each vertex is
  * x y z nx ny nz (float) r g b views (uchar).  The model frame is nose = -z,
  * up = +y, one unit = one sprite pixel at screen scale 0x100.  Next to each
- * PLY sits a .light sidecar made by bin/ship3dLight.py from the model's .npz.
+ * PLY sits a .light sidecar; wc1-ship3d (tools/ship3d) writes both.
  *
  * The game's own frames are right/down/forward with a 0x100 unit length (the
  * projection adds view-space y straight onto the screen row), so a model
  * point (x, y, z) is the game-frame point (x, -y, -z).  That is a proper
  * rotation, so no mirroring is involved.
  *
- * Relighting follows ship3d/README.md.  The sprites were shaded by a
+ * Relighting follows tools/ship3d/README.md.  The sprites were shaded by a
  * headlight, and the delighting fitted that shading so that a point's colour
  * under any light L depends only on clip(n.L, 0, 1).  The sidecar holds that
  * dependence as each point's palette index at evenly spaced values of n.L,
@@ -190,7 +190,7 @@ static int Ship3dFileExists(const char *directory, const char *name, int type)
 
 /* Nonzero when directory holds relit models: a ship's or, with rocks, an
  * asteroid's .light sidecar.  Lets --enhanced turn the models on only where
- * bin/ship3dLight.py has been run. */
+ * wc1-ship3d has built them. */
 int SdlShip3dHasModels(const char *directory, int rocks)
 {
     int type;
@@ -369,7 +369,7 @@ static int LoadShip3dLight(Ship3dModel *model, const char *plyPath,
     data = ReadShip3dFile(path, &size);
     if (data == NULL) {
         fprintf(stderr,
-                "ship3d: %s is missing; run bin/ship3dLight.py to make it\n",
+                "ship3d: %s is missing; run wc1-ship3d (make ship3d) to make it\n",
                 path);
         return 0;
     }
@@ -385,7 +385,7 @@ static int LoadShip3dLight(Ship3dModel *model, const char *plyPath,
             size != 40 + (size_t)model->count * sizeof(float)) {
             fprintf(stderr,
                     "ship3d: %s does not match its model; rerun "
-                    "bin/ship3dLight.py\n",
+                    "wc1-ship3d\n",
                     path);
             SDL_free(data);
             return 0;
@@ -418,7 +418,7 @@ static int LoadShip3dLight(Ship3dModel *model, const char *plyPath,
         steps < 2 || steps > SHIP3D_MAX_SHADE_STEPS || size != expected) {
         fprintf(stderr,
                 "ship3d: %s does not match its model; rerun "
-                "bin/ship3dLight.py\n",
+                "wc1-ship3d\n",
                 path);
         SDL_free(data);
         return 0;

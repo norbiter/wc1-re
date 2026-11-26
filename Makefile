@@ -725,6 +725,23 @@ $(MODERN_OUT_DIR)/translations/ja.dat: translations/bin/compileTranslations.py t
 update-translations:
 	python3 translations/bin/updateUiTranslations.py
 
+# Fork-only: wc1-ship3d builds the ship3d point clouds and their .light
+# sidecars from the game's sprites (tools/ship3d/README.md).  Plain C with
+# libm; no FMA contraction, so every platform makes the same models.
+SHIP3D_TOOL = $(MODERN_OUT_DIR)/wc1-ship3d$(MODERN_EXE_SUFFIX)
+SHIP3D_SOURCES = tools/ship3d/ship3dgen.c tools/ship3d/main.c
+SHIP3D_GAMEDAT ?= $(RUN_DIR)/GAMEDAT
+
+$(SHIP3D_TOOL): $(SHIP3D_SOURCES) tools/ship3d/ship3dgen.h
+	@mkdir -p $(dir $@)
+	$(MODERN_CC) -O2 -std=c99 -ffp-contract=off $(SHIP3D_SOURCES) -lm -o $@
+
+.PHONY: ship3d-tool ship3d
+ship3d-tool: $(SHIP3D_TOOL)
+
+ship3d: $(SHIP3D_TOOL)
+	$(SHIP3D_TOOL) --gamedat "$(SHIP3D_GAMEDAT)" --out ship3d $(SHIP3D_FLAGS)
+
 .PHONY: update-launcher-translations
 SLINT_TR_EXTRACTOR ?= slint-tr-extractor
 update-launcher-translations:

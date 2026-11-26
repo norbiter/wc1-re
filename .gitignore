@@ -51,4 +51,4 @@ __pycache__/
 .DS_Store
 
 # Generated ship data
-ship3d
+/ship3d/
