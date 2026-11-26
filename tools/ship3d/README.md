@@ -34,8 +34,9 @@ the Makefile compiles without FMA contraction (`-ffp-contract=off`), so every pl
 | `ship3dgen.c`, `ship3dgen.h` | the generator: sprite decoding, views, camera, carve, colour fit, rocks, output |
 | `main.c` | the `wc1-ship3d` command line |
 
-`Ship3dBuildModel()` builds one model and does not exit or keep state between calls, so it can also be called from
-the game.
+`Ship3dBuildModel()` builds one model and keeps no state between calls, so the game also links it: with
+`--point-cloud` (on with `--enhanced`) it rebuilds, on background threads at start-up, the models whose files are
+missing or not newer than their sprite file (`src/sdl/pointcloud.c`). It exits only if memory runs out.
 
 ## How it works
 

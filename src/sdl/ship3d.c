@@ -712,6 +712,8 @@ static const Ship3dModel *GetShip3dModel(int type)
         return NULL;
     model = &g_aShip3dModels[type];
     if (!model->tried) {
+        /* --point-cloud may still be building the models. */
+        SdlPointCloudWait();
         if (g_szShip3dDirectory[0] == '\0') {
 #ifndef _WIN32
             if (realpath("ship3d", g_szShip3dDirectory) == NULL)

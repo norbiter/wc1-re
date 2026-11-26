@@ -314,6 +314,12 @@ int SdlRecordSpaceSprite(
 void SdlShip3dSetDirectory(const char *directory);
 void SdlShip3dEnable(const char *directory);
 int SdlShip3dHasModels(const char *directory, int rocks);
+/* --point-cloud: build the ship3d models from GAMEDAT's sprites at start-up
+ * (src/sdl/pointcloud.c). */
+#define SDL_POINT_CLOUD_SHIPS 1
+#define SDL_POINT_CLOUD_ROCKS 2
+int SdlPointCloudPrepare(const char *directory);
+void SdlPointCloudWait(void);
 int SdlShip3dEnabled(void);
 void SdlShip3dEnableTrueColour(void);
 void SdlRock3dEnable(void);

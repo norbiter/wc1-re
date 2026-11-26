@@ -585,6 +585,7 @@ MODERN_GAME_HOST_SRCS = \
 	src/sdl/mt32.c \
 	src/sdl/music.c \
 	src/sdl/ship3d.c \
+	src/sdl/pointcloud.c \
 	src/sdl/hitsphere.c \
 	src/sdl/shieldflash.c \
 	src/sdl/aithrottle.c \
@@ -662,6 +663,7 @@ MODERN_GAME_HOST_OBJS = \
 	$(MODERN_OUT_DIR)/obj/towns_font.o \
 	$(MODERN_OUT_DIR)/obj/ttf_text_font.o \
 	$(MODERN_OUT_DIR)/obj/hires_cockpit_font.o \
+	$(MODERN_OUT_DIR)/obj/ship3dgen.o \
 	$(patsubst src/%.c,$(MODERN_OUT_DIR)/obj/%.o,$(MODERN_GAME_HOST_SRCS)) \
 	$(patsubst src/%.cpp,$(MODERN_OUT_DIR)/obj/%.o,$(MODERN_GAME_HOST_CXX_SRCS)) \
 	$(MODERN_YMFM_OBJS) $(MODERN_MUNT_OBJS)
@@ -844,6 +846,13 @@ $(MODERN_OUT_DIR)/hires_cockpit_font.c: third_party/double-resolution-cockpit-fo
 $(MODERN_OUT_DIR)/obj/hires_cockpit_font.o: $(MODERN_OUT_DIR)/hires_cockpit_font.c | modern-check-deps
 	@mkdir -p $(dir $@)
 	$(MODERN_CC) $(MODERN_CFLAGS) $(MODERN_SANITIZER_FLAGS) -c $< -o $@
+
+# Fork: --point-cloud links the wc1-ship3d generator into the game.  Built
+# as the tool is, so the game makes the same models as `make ship3d`, and
+# without the sanitizers, which would slow a build several-fold.
+$(MODERN_OUT_DIR)/obj/ship3dgen.o: tools/ship3d/ship3dgen.c tools/ship3d/ship3dgen.h | modern-check-deps
+	@mkdir -p $(dir $@)
+	$(MODERN_CC) -O2 -std=c99 -ffp-contract=off $(MODERN_SECTION_FLAGS) -c $< -o $@
 
 $(MODERN_OUT_DIR)/obj/%.o: src/%.c | modern-check-deps
 	@mkdir -p $(dir $@)

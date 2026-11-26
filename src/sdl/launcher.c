@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 static const char *const g_apszSdlLauncherJoystickModes[] = {
     "original", "4button-2axis", "4button-4axis", "custom", "steam-deck"
@@ -92,6 +93,8 @@ static void SdlApplyFineHud(const char *value) { (void)value; SdlFineHudEnable()
 static void SdlApplyGlare(const char *value) { (void)value; SdlGlareEnable(); }
 static void SdlApplyHdr(const char *value) { SdlHdrEnable(value ? atoi(value) : 0); }
 static void SdlApplyTtfText(const char *value) { (void)value; SdlTtfTextEnable(); }
+/* --point-cloud acts in SdlResolveFeatures, before the models are looked for. */
+static void SdlApplyPointCloud(const char *value) { (void)value; }
 static void SdlApplyShip3d(const char *value) { SdlShip3dEnable(value); }
 static void SdlApplyRock3d(const char *value) { (void)value; SdlRock3dEnable(); }
 static void SdlApplyTrueColour(const char *value) { (void)value; SdlShip3dEnableTrueColour(); }
@@ -141,6 +144,10 @@ static const SdlFeatureOption g_astSdlFeatures[] = {
      "PCT scales the extra brightness (default 100)"},
     {"ttf-text", NULL, SDL_FEATURE_GROUP_ENHANCED, 0, SdlApplyTtfText,
      "Text in the Space Wing Leader TrueType font at display resolution"},
+    {"point-cloud", NULL, SDL_FEATURE_GROUP_ENHANCED, 0, SdlApplyPointCloud,
+     "At start-up, build the 3D ship and asteroid models from the game's "
+     "sprites where they are missing or older than the sprites, in the "
+     "background"},
     {"ship3d", "PATH", SDL_FEATURE_GROUP_MODELS, 0, SdlApplyShip3d,
      "Ships drawn from the 3D models in PATH (default: ship3d)"},
     {"rock3d", NULL, SDL_FEATURE_GROUP_MODELS, 0, SdlApplyRock3d,
@@ -379,6 +386,37 @@ static int SdlFindShip3dDirectory(const char *named, char *directory,
     return 0;
 }
 
+/* Where --point-cloud keeps the models: the --ship3d=PATH folder, else the
+ * first of the folders SdlFindShip3dDirectory searches that exists, else
+ * ./ship3d. */
+static void SdlChoosePointCloudDirectory(const char *named, char *directory,
+                                         size_t capacity)
+{
+    static const char *const relative[] = {"ship3d", "../ship3d", "../../ship3d"};
+    struct stat info;
+    char *base;
+    size_t candidate;
+
+    SDL_strlcpy(directory, named != NULL ? named : "ship3d", capacity);
+    if (named != NULL || (stat(directory, &info) == 0 &&
+                          (info.st_mode & S_IFMT) == S_IFDIR))
+        return;
+    base = SDL_GetBasePath();
+    if (base == NULL) {
+        SDL_ClearError();
+        return;
+    }
+    for (candidate = 0; candidate < SDL_arraysize(relative); candidate++) {
+        SDL_snprintf(directory, capacity, "%s%s", base, relative[candidate]);
+        if (stat(directory, &info) == 0 && (info.st_mode & S_IFMT) == S_IFDIR) {
+            SDL_free(base);
+            return;
+        }
+    }
+    SDL_free(base);
+    SDL_strlcpy(directory, "ship3d", capacity);
+}
+
 /* Gives each feature not named on the command line its group's default and
  * turns on the features that end up on. */
 static void SdlResolveFeatures(int enhanced)
@@ -388,6 +426,8 @@ static void SdlResolveFeatures(int enhanced)
     size_t feature;
     int ship3d;
     int rock3d;
+    int pointCloud;
+    int built;
     int shipModels;
     int rockModels;
     int implied;
@@ -398,8 +438,27 @@ static void SdlResolveFeatures(int enhanced)
     rock3d = SdlFindFeature("rock3d");
     shipModels = 0;
     rockModels = 0;
-    if (g_aeSdlFeatureState[ship3d] != SDL_FEATURE_OFF ||
-        g_aeSdlFeatureState[rock3d] != SDL_FEATURE_OFF) {
+    pointCloud = SdlFindFeature("point-cloud");
+    if (g_aeSdlFeatureState[pointCloud] == SDL_FEATURE_UNSET)
+        g_aeSdlFeatureState[pointCloud] = enhanced && !g_bSdlClassic
+                                              ? SDL_FEATURE_ON : SDL_FEATURE_OFF;
+    built = 0;
+    if (g_aeSdlFeatureState[pointCloud] == SDL_FEATURE_ON &&
+        (g_aeSdlFeatureState[ship3d] != SDL_FEATURE_OFF ||
+         g_aeSdlFeatureState[rock3d] != SDL_FEATURE_OFF)) {
+        SdlChoosePointCloudDirectory(g_apszSdlFeatureValue[ship3d], directory,
+                                     sizeof(directory));
+        built = SdlPointCloudPrepare(directory);
+    }
+    if (built) {
+        /* Up to date, or being built: the models will be there by the time
+         * the game first reads one. */
+        shipModels = (built & SDL_POINT_CLOUD_SHIPS) != 0;
+        rockModels = (built & SDL_POINT_CLOUD_ROCKS) != 0;
+        g_apszSdlFeatureValue[ship3d] = directory;
+        SdlShip3dSetDirectory(directory);
+    } else if (g_aeSdlFeatureState[ship3d] != SDL_FEATURE_OFF ||
+               g_aeSdlFeatureState[rock3d] != SDL_FEATURE_OFF) {
         shipModels = SdlFindShip3dDirectory(g_apszSdlFeatureValue[ship3d],
                                             directory, sizeof(directory), 0);
         rockModels = SdlFindShip3dDirectory(g_apszSdlFeatureValue[ship3d],
