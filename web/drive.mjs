@@ -5,7 +5,7 @@
 //
 //   node web/drive.mjs --url http://localhost:8080/wc1.html \
 //       --out /tmp/shots --seconds 60 --every 5000 \
-//       [--keys "3000:Space,8000:Enter"]
+//       [--keys "3000:Space,8000:Enter"] [--profile DIR] [--probe "SDL2.audioContext.state"]
 //
 // --keys sends key presses at the given milliseconds after load: Space,
 // Enter, Escape, ArrowUp/Down/Left/Right, or a single character.
@@ -25,13 +25,17 @@ const seconds = Number(args.seconds ?? 60);
 const every = Number(args.every ?? 5000);
 const firefox = args.firefox ?? "/Applications/Firefox.app/Contents/MacOS/firefox";
 const port = 9300 + Math.floor(Math.random() * 500);
+const probe = args.probe;
 const keys = (args.keys ?? "").split(",").filter(Boolean).map((entry) => {
   const [at, key] = entry.split(":");
   return { at: Number(at), key };
 });
 
 mkdirSync(outDir, { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), "wc1-web-firefox-"));
+// --profile DIR keeps the browser profile (and its IndexedDB) between runs.
+const keepProfile = Boolean(args.profile);
+const profile = args.profile ?? mkdtempSync(join(tmpdir(), "wc1-web-firefox-"));
+mkdirSync(profile, { recursive: true });
 writeFileSync(join(profile, "user.js"), [
   'user_pref("media.autoplay.default", 0);',
   'user_pref("media.autoplay.blocking_policy", 0);',
@@ -116,9 +120,16 @@ while (Date.now() - started < seconds * 1000) {
     writeFileSync(file, Buffer.from(reply.result.data, "base64"));
     console.log(`[drive] ${file} at ${Math.round((Date.now() - started) / 1000)}s`);
   }
+  if (probe) {
+    const answer = await send("script.evaluate", { expression: probe,
+      target: { context }, awaitPromise: false });
+    const result = answer.result?.result ?? answer.result?.exceptionDetails;
+    console.log(`[probe] ${JSON.stringify(result?.value ?? result)}`);
+  }
 }
 await send("session.end");
 socket.close();
 browser.kill();
-rmSync(profile, { recursive: true, force: true });
+if (!keepProfile)
+  rmSync(profile, { recursive: true, force: true });
 process.exit(0);

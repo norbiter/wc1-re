@@ -35,10 +35,24 @@ with the enhanced renderer.
   than the callee takes. x86 ignores the extras, but wasm traps. Those calls
   have an `#ifdef __EMSCRIPTEN__` arm.
 
+## Browser storage
+
+`--point-cloud` keeps its models in IndexedDB (`/game/ship3d` is an IDBFS
+mount). The first visit builds them in the background (about 50 s), and
+later visits load them. While a build runs, the page stays responsive and
+shows its progress if the game has to wait for a model. The page dates the
+bundled game files at the epoch so the saved models never look stale. After
+rebuilding with different game data, clear the site's storage to rebuild
+them.
+
 ## Checking it headlessly
 
 `web/drive.mjs` runs the page in a private headless Firefox over WebDriver
-BiDi. It prints the console, saves PNGs and can send key presses:
+BiDi. It prints the console, saves PNGs and can send key presses.
+`--profile DIR` keeps the browser profile, and its IndexedDB, between runs,
+and `--probe EXPR` prints a JavaScript expression with each screenshot. The
+page warns in the console whenever its main thread stalls for more than
+400 ms.
 
 ```sh
 node web/drive.mjs --url "http://localhost:8080/wc1.html" \
@@ -48,6 +62,6 @@ node web/drive.mjs --url "http://localhost:8080/wc1.html" \
 ## Not done yet
 
 - Saves, the registry and options live in memory and are lost on reload.
-  The next step is to mount IDBFS (already linked) on SDL's pref path.
+  The next step is to mount IDBFS on SDL's pref path as well.
 - A way to pick your own game folder in the page instead of bundling it.
 - MT-32 ROMs, gamepads and fullscreen are untested.

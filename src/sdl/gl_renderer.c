@@ -1514,13 +1514,18 @@ static void DrawRecordedShip(const GlSprite *ship, float outputScale,
         g_renderer.gl.Disable(GL_BLEND);
         return;
     }
+#ifndef __EMSCRIPTEN__
+    /* WebGL always takes gl_PointSize from the shader. */
     g_renderer.gl.Enable(GL_PROGRAM_POINT_SIZE);
+#endif
     g_renderer.gl.Enable(GL_DEPTH_TEST);
     g_renderer.gl.DepthFunc(GL_LESS);
     g_renderer.gl.Clear(GL_DEPTH_BUFFER_BIT);
     g_renderer.gl.DrawArrays(GL_POINTS, 0, (GLsizei)ship->shipCount);
     g_renderer.gl.Disable(GL_DEPTH_TEST);
+#ifndef __EMSCRIPTEN__
     g_renderer.gl.Disable(GL_PROGRAM_POINT_SIZE);
+#endif
 }
 
 static void DrawRecordedSprites(float outputScale, int viewportLeft,

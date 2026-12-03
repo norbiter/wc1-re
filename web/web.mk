@@ -37,6 +37,11 @@ WEB_LINK = -pthread -sUSE_SDL=2 -sASYNCIFY -sASYNCIFY_STACK_SIZE=1048576 \
 	--preload-file $(WEB_OUT_DIR)/voices@/voices \
 	--preload-file $(WEB_OUT_DIR)/swc-music.sf2@/swc-music.sf2
 
+# EM_ASM (JavaScript inline in C) needs the GNU dialect; the files that use
+# it get -std=gnu11 after the build's -std=c11.
+WEB_EM_ASM_OBJS = $(WEB_OUT_DIR)/obj/sdl/pointcloud.o
+$(WEB_EM_ASM_OBJS): MODERN_CFLAGS += -std=gnu11
+
 $(LZO_TARBALL):
 	@mkdir -p $(dir $@)
 	@echo "Downloading LZO $(LZO_VERSION) source for the web build..."

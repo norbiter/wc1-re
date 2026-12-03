@@ -26,6 +26,9 @@
 #else
 #include <unistd.h>
 #endif
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #define POINT_CLOUD_PATH 1024
 #define POINT_CLOUD_MAX_MODELS 32
@@ -186,6 +189,14 @@ static int SDLCALL RunPointCloudWorker(void *unused)
 #else
             rmdir(g_szPointCloudBuilding);
 #endif
+#ifdef __EMSCRIPTEN__
+            /* The page keeps ship3d in IndexedDB; store the new models so
+             * the next visit finds them up to date. */
+            MAIN_THREAD_ASYNC_EM_ASM({
+                if (Module.savePersistentFiles)
+                    Module.savePersistentFiles();
+            });
+#endif
         }
     }
 }
@@ -289,6 +300,21 @@ void SdlPointCloudWait(void)
         return;
     if (SDL_AtomicGet(&g_nPointCloudFinished) < g_nPointCloudQueued)
         fprintf(stderr, "point-cloud: waiting for the 3D models to finish\n");
+#ifdef __EMSCRIPTEN__
+    /* Joining would block the browser's main thread, which also carries the
+     * workers' file access: wait in steps that yield to the page instead. */
+    while (SDL_AtomicGet(&g_nPointCloudFinished) < g_nPointCloudQueued) {
+        MAIN_THREAD_EM_ASM({
+            if (Module.setStatus)
+                Module.setStatus('Building 3D ships: ' + $0 + ' of ' + $1);
+        }, SDL_AtomicGet(&g_nPointCloudFinished), g_nPointCloudQueued);
+        SDL_Delay(100);
+    }
+    MAIN_THREAD_EM_ASM({
+        if (Module.setStatus)
+            Module.setStatus('');
+    });
+#endif
     for (worker = 0; worker < g_nPointCloudWorkers; worker++)
         SDL_WaitThread(g_apPointCloudWorkers[worker], NULL);
     g_nPointCloudWorkers = 0;

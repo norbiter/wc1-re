@@ -28,13 +28,83 @@
        * package may not have made /game yet when this runs. */
       try { FS.mkdir('/game'); } catch (e) {}
       FS.chdir('/game');
+      /* --point-cloud's models persist in IndexedDB, so they are built
+       * once per browser rather than on every visit. */
+      try { FS.mkdir('/game/ship3d'); } catch (e) {}
+      FS.mount(IDBFS, {}, '/game/ship3d');
+      addRunDependency('persistent-files');
+      FS.syncfs(true, function (error) {
+        if (error) console.warn('Could not load saved files: ' + error);
+        removeRunDependency('persistent-files');
+      });
     }],
+    /* The data package writes the game's files at load time, which would
+     * make every saved ship3d model look older than its sprite file and be
+     * rebuilt.  The bundled files never change, so date them at the epoch. */
+    onRuntimeInitialized: function () {
+      (function backdate(directory) {
+        Object.keys(FS.lookupPath(directory).node.contents || {}).forEach(function (name) {
+          var path = directory + '/' + name;
+          if (path === '/game/ship3d') return;
+          if (FS.isDir(FS.stat(path).mode)) backdate(path);
+          else FS.utime(path, 0, 0);
+        });
+      })('/game');
+    },
+    /* Called from C (pointcloud.c) once new files are in place. */
+    savePersistentFiles: (function () {
+      var saving = false, again = false;
+      function save() {
+        if (saving) { again = true; return; }
+        saving = true;
+        FS.syncfs(false, function (error) {
+          if (error) console.warn('Could not save files: ' + error);
+          else console.log('Saved files to browser storage.');
+          saving = false;
+          if (again) { again = false; save(); }
+        });
+      }
+      return save;
+    })(),
     print: function (text) { console.log(text); },
     printErr: function (text) { console.warn(text); },
     setStatus: function (text) { statusElement.textContent = text; },
     onAbort: function (what) { statusElement.textContent = 'Stopped: ' + what; }
   };
   window.addEventListener('click', function () { Module.canvas.focus(); });
+  /* Browsers start audio only after a click or key press on the page. */
+  function resumeAudio() {
+    (window.audioContexts || []).forEach(function (context) {
+      if (context.state === 'suspended') context.resume();
+    });
+  }
+  ['click', 'keydown', 'touchstart'].forEach(function (name) {
+    window.addEventListener(name, resumeAudio, true);
+  });
+  /* Keep the audio contexts SDL makes, for checking audio from tools. */
+  window.audioContexts = [];
+  ['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+    var Original = window[name];
+    if (!Original) return;
+    window[name] = function (options) {
+      var context = new Original(options);
+      window.audioContexts.push(context);
+      return context;
+    };
+    window[name].prototype = Original.prototype;
+  });
+  /* Report main-thread stalls: the game yields to the browser at every
+   * SDL_Delay, so a timer that cannot fire means a frame is stuck. */
+  (function () {
+    var start = performance.now(), last = start;
+    setInterval(function () {
+      var now = performance.now();
+      if (now - last > 400)
+        console.warn('main thread stalled ' + Math.round(now - last) + ' ms at ' +
+                     ((last - start) / 1000).toFixed(1) + ' s');
+      last = now;
+    }, 100);
+  })();
   /* Spell out errors in the console: FS errors print as bare objects. */
   function describeError(error) {
     if (!error) return String(error);
