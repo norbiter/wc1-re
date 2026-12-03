@@ -1335,7 +1335,12 @@ unsigned int animate_object(short obj)
         awObjectScales[effect] =
             awObjectScales[obj];
         if (RandomInRange(0, 3) == 0)
+#ifdef __EMSCRIPTEN__
+            /* wasm traps the original's ignored fourth argument. */
+            PlaySfxWaveFileByNumber(7, obj, 0);
+#else
             PlaySfxWaveFileByNumber(7, obj, 0, 0);
+#endif
         break;
     }
     return 0;
@@ -1535,7 +1540,11 @@ int object_collision(short obj)
                  aeObjectClass[partner] == OBJECT_CLASS_SHIP ||
                  aeObjectClass[partner] == OBJECT_CLASS_CAPITAL_SHIP) &&
                 acLastCollisionObjects[objectIndex] != partner) {
+#ifdef __EMSCRIPTEN__
+                PlaySfxWaveFileByNumber(0x1c, obj, 0);
+#else
                 PlaySfxWaveFileByNumber(0x1c, obj, 0, 0);
+#endif
                 acLastCollisionObjects[partner] =
                     obj;
                 acLastCollisionObjects[objectIndex] =

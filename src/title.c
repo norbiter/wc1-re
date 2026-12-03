@@ -439,7 +439,12 @@ int Title_Sequence(void)
                 activate = 1;
                 break;
             case SCAN_J:
+#ifdef __EMSCRIPTEN__
+                /* wasm traps the original's ignored arguments. */
+                CalibrateJoystickInteractive();
+#else
                 CalibrateJoystickInteractive(9, 9, 1, 1);
+#endif
                 break;
             default:
                 MoveMenuPointerFromKeyboard(&event);

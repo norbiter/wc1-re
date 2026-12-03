@@ -319,6 +319,9 @@ This needs Python 3.10+, a C/C++ compiler, the SDL2 and LZO2 development
 packages, CMake, Rust, and a C++20 compiler; the game is written to
 `out-modern/`. `make -j` rebuilds the original `WC1.EXE`.
 
+`make -j modern-web` builds an experimental browser version with Emscripten;
+see [web/README.md](web/README.md).
+
 ## Acknowledgements
 
 Special thanks to:

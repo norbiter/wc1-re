@@ -36,6 +36,18 @@ int SdlConfigureVideoWindow(Uint32 *windowFlags)
         return 0;
     if (!SdlUsingGlRenderer())
         return 1;
+#ifdef __EMSCRIPTEN__
+    /* WebGL2 is OpenGL ES 3.0; the renderer adapts its shaders to it. */
+    if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) != 0 ||
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0) != 0 ||
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,
+                            SDL_GL_CONTEXT_PROFILE_ES) != 0 ||
+        SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1) != 0 ||
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24) != 0)
+        return 0;
+    *windowFlags |= SDL_WINDOW_OPENGL;
+    return 1;
+#endif
     if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) != 0 ||
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2) != 0 ||
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,

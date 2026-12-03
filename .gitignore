@@ -52,3 +52,5 @@ __pycache__/
 
 # Generated ship data
 /ship3d/
+out-web/
+3rdparty/lzo-*.tar.gz

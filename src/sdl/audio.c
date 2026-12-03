@@ -1,4 +1,7 @@
 #include "wc1sdl.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten/threading.h>
+#endif
 
 static SDL_AudioDeviceID g_wAudioDevice;
 static SdlAudioMixer g_pAudioMixer;
@@ -49,6 +52,14 @@ int SdlStartAudio(SdlAudioMixer mixer,
 {
     SDL_AudioSpec desired;
 
+#ifdef __EMSCRIPTEN__
+    /* The ix mixer thread opens the device, but SDL's Web Audio backend
+     * lives on the browser's main thread; run the open there. */
+    if (!emscripten_is_main_runtime_thread())
+        return emscripten_sync_run_in_main_runtime_thread(
+            EM_FUNC_SIG_IIII, SdlStartAudio, mixer, criticalSection, tick);
+#endif
+
     if (g_wAudioDevice != 0)
         return TRUE;
     if (mixer == 0 || criticalSection == 0 || criticalSection->mutex == 0)
@@ -78,6 +89,12 @@ int SdlStartAudio(SdlAudioMixer mixer,
 
 void SdlStopAudio(void)
 {
+#ifdef __EMSCRIPTEN__
+    if (!emscripten_is_main_runtime_thread()) {
+        emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_V, SdlStopAudio);
+        return;
+    }
+#endif
     if (g_wAudioDevice != 0) {
         SDL_CloseAudioDevice(g_wAudioDevice);
         g_wAudioDevice = 0;

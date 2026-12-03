@@ -886,7 +886,32 @@ static GLuint CompileGlShader(GLenum type, const GLchar *source)
     shader = g_renderer.gl.CreateShader(type);
     if (shader == 0)
         return 0;
+#ifdef __EMSCRIPTEN__
+    /* WebGL2 takes GLSL ES 3.00, which has everything these shaders use
+     * but wants its own version line and default precisions. */
+    {
+        static const GLchar desktopVersion[] = "#version 150\n";
+        static const GLchar esHeader[] =
+            "#version 300 es\n"
+            "precision highp float;\n"
+            "precision highp int;\n"
+            "precision highp sampler2D;\n"
+            "precision highp sampler2DArray;\n"
+            "precision highp sampler3D;\n";
+        const GLchar *sources[2];
+
+        if (SDL_strncmp(source, desktopVersion,
+                        sizeof(desktopVersion) - 1) == 0) {
+            sources[0] = esHeader;
+            sources[1] = source + sizeof(desktopVersion) - 1;
+            g_renderer.gl.ShaderSource(shader, 2, sources, 0);
+        } else {
+            g_renderer.gl.ShaderSource(shader, 1, &source, 0);
+        }
+    }
+#else
     g_renderer.gl.ShaderSource(shader, 1, &source, 0);
+#endif
     g_renderer.gl.CompileShader(shader);
     g_renderer.gl.GetShaderiv(shader, GL_COMPILE_STATUS, &status);
     if (status == GL_FALSE) {

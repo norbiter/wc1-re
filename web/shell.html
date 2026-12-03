@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wing Commander (WebAssembly port)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ccc;
+               font: 14px system-ui, sans-serif; }
+  #canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+  #status { position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px;
+            background: rgba(0,0,0,.7); white-space: pre-wrap; }
+  #status:empty { display: none; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<div id="status"></div>
+<script>
+  var statusElement = document.getElementById('status');
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    /* ?args=--enhanced+Origin+s1+m0+l+ignored passes command-line arguments. */
+    arguments: (new URLSearchParams(location.search).get('args') || '')
+      .split(/\s+/).filter(Boolean),
+    preRun: [function () {
+      /* The game reads its data from the working directory.  The data
+       * package may not have made /game yet when this runs. */
+      try { FS.mkdir('/game'); } catch (e) {}
+      FS.chdir('/game');
+    }],
+    print: function (text) { console.log(text); },
+    printErr: function (text) { console.warn(text); },
+    setStatus: function (text) { statusElement.textContent = text; },
+    onAbort: function (what) { statusElement.textContent = 'Stopped: ' + what; }
+  };
+  window.addEventListener('click', function () { Module.canvas.focus(); });
+  /* Spell out errors in the console: FS errors print as bare objects. */
+  function describeError(error) {
+    if (!error) return String(error);
+    return (error.name || 'Error') + (error.errno !== undefined ? ' errno ' + error.errno : '') +
+           ': ' + (error.message || '') + '\n' + (error.stack || '');
+  }
+  window.addEventListener('error', function (event) {
+    console.error('Uncaught ' + describeError(event.error || event.message));
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    console.error('Unhandled rejection ' + describeError(event.reason));
+  });
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

@@ -1530,3 +1530,6 @@ $(MODERN_OUT_DIR)/swc-flight-fuzzer: $(addprefix $(MODERN_OUT_DIR)/obj/fuzz/,fli
 $(FUZZ_OBJS) $(MODERN_BASE_HOST_OBJS) $(MODERN_GAME_HOST_OBJS) \
 		$(MODERN_GAMEPLAY_OBJS) $(MODERN_IX_OBJS): Makefile
 endif
+
+# Fork-only: the WebAssembly build.
+include web/web.mk

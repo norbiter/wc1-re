@@ -156,7 +156,13 @@ void FlushSoundEffects(void)
 }
 
 /* Function start: 0x42E3E0 */
+#ifdef __EMSCRIPTEN__
+/* Callers pass a scene number; wasm traps a call whose arguments do not
+ * match the definition, where x86 cdecl ignored the extra one. */
+void SceneLeaveHook(int scene)
+#else
 void SceneLeaveHook(void)
+#endif
 {
 }
 
