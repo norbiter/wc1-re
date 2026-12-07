@@ -26,6 +26,9 @@ void visit_the_cinema(int view, int obj, short frames)
     int savedOriginUnlock;
     int savedInputFlag;
     int savedKeyboardFlag;
+#ifdef SDL_PORT
+    int savedFrameInterval;
+#endif
 
 #ifdef SDL_PORT
     /* SWC's travel state is shared below; its movie/space presentation is
@@ -44,12 +47,30 @@ void visit_the_cinema(int view, int obj, short frames)
     /* The retail call converts both int parameters implicitly.  Making the
      * narrowing explicit changes the register setup and loses an exact match. */
     force_view(view, obj);
+#ifdef SDL_PORT
+    /* The fly-by keeps 20 frames a second whatever the Speed setting
+       (issue #34); the flight's own cap returns after it. */
+    savedFrameInterval = nFrameIntervalMs;
+    nFrameIntervalMs = 50;
+#endif
     while (frames-- > 0) {
+#ifdef SDL_PORT
+        SdlCaptureFlightPoses();
+        Update_3Space();
+        /* Interpolated frames lead up to each drawn fly-by frame, which
+           only the frame rate cap paces. */
+        if (RenderSpaceViewFrame() != 0)
+            SdlDeferFlightFrame(0);
+#else
         Update_3Space();
         RenderSpaceViewFrame();
+#endif
         DIBslam();
         DIBslamReal();
     }
+#ifdef SDL_PORT
+    nFrameIntervalMs = savedFrameInterval;
+#endif
     nOriginDevUnlock = savedOriginUnlock;
     bPlayerVulnerable = savedInputFlag;
     bPlayerCollisionResponse = savedKeyboardFlag;
@@ -332,6 +353,10 @@ void auto_pilot_sequence(void)
                 (stSpaceBufferViewport.right - stSpaceBufferViewport.left) / 2,
                 nCurrentViewCenterPosY);
         }
+#ifdef SDL_PORT
+        /* The retry prompt can return a lost mission here. */
+        SdlCaptureFlightCheckpoint();
+#endif
     }
 }
 

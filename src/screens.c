@@ -1386,10 +1386,8 @@ unsigned int SceneDirector(short sceneType, unsigned char *sceneBytes,
         text = (char *)textData + record->textOffset;
         if (*text != '\0') {
 #ifdef SDL_PORT
-            /* Close-up shot 20 + n shows character n, whose lines use text
-             * colour n. Anyone else's line leaves that face listening, and
-             * SWC's SceneDirector (retail 0x01032ee8) then draws it with
-             * CloseLook, which has no mouth. */
+            /* Shot 20 + n is character n's close-up; anyone else's line
+             * leaves that face listening. */
             SdlPlaySceneVoice(sceneBytes, (const unsigned char *)record,
                               previousShot >= 20 && previousShot <= 32 &&
                               previousShot - 20 != previousColour);
@@ -1714,7 +1712,7 @@ unsigned int death_sequence(void)
     deathShape = FetchDiskPacketRetrying(DISK_FILE_PILOTANM_VGA, 0, 0);
     cockpitBackground = FetchDiskPacketRetrying(
         cCockpitLogicalFile, 3, 0);
-    PlaySfxWaveFileByNumber(4, -1, 0);
+    PlaySfxWaveFileByNumber(SOUND_EXPLOSION, -1, 0);
     new_view(9, 0);
     bEscapePressedFlag = 0;
     nFrameSkipCounter = 1;
@@ -1745,8 +1743,18 @@ unsigned int death_sequence(void)
         new_view(4, 0);
         nFrameSkipCounter = 1;
         do {
+#ifdef SDL_PORT
+            /* The external view of the player's ship: interpolated frames
+               lead up to each drawn frame, paced by the frame rate cap. */
+            SdlCaptureFlightPoses();
+            if (RefreshCockpitStatus() != 0) {
+                dump_buffer_to_screen();
+                SdlDeferFlightFrame(0);
+            }
+#else
             if (RefreshCockpitStatus() != 0)
                 dump_buffer_to_screen();
+#endif
             switch (frame) {
             case 2:
                 Explosion(0);
@@ -1761,6 +1769,11 @@ unsigned int death_sequence(void)
     }
 
     bEscapePressedFlag = 0;
+#ifdef SDL_PORT
+    /* No frame left waiting, as when Escape ended the camera, is drawn once
+       the ships are gone. */
+    SdlResetFrameInterpolation();
+#endif
     free_all_slots();
     stScreenView.top = 0;
     stScreenView.bottom = 199;
@@ -1775,6 +1788,9 @@ unsigned int ShowGetReadyScreen(void)
 {
     short frame;
     short distance;
+#ifdef SDL_PORT
+    short previousScale;
+#endif
 
     frame = 0;
     pIntroFont =
@@ -1784,13 +1800,29 @@ unsigned int ShowGetReadyScreen(void)
     distance = 400;
     nFrameSkipCounter = 1;
     bEscapePressedFlag = 0;
+#ifdef SDL_PORT
+    previousScale = (0xc800 / distance);
+#endif
     do {
+#ifdef SDL_PORT
+        SdlCaptureFlightPoses();
+#endif
         if (RefreshCockpitStatus() != 0) {
             DrawCenteredScaledIntroText(
                 C_("intro", "Get Ready"), nCurrentViewCenterPosX,
                 nCurrentViewCenterPosY,
                 (0xc800 / distance));
             dump_buffer_to_screen();
+#ifdef SDL_PORT
+            /* Smooth spaceflight: in-between frames lead up to each
+               frame, the title zooming in between the steps too. */
+            SdlSetViewOverlayZoomText(C_("intro", "Get Ready"),
+                                      nCurrentViewCenterPosX,
+                                      nCurrentViewCenterPosY,
+                                      previousScale, (0xc800 / distance));
+            SdlDeferFlightFrame(0);
+            previousScale = (0xc800 / distance);
+#endif
         }
         if (distance > 100)
             distance = (distance - 10);
@@ -1801,6 +1833,10 @@ unsigned int ShowGetReadyScreen(void)
         DIBslamReal();
     } while (frame < 40);
     bEscapePressedFlag = 0;
+#ifdef SDL_PORT
+    /* No frame left waiting, as when Escape ended it, outlives the font. */
+    SdlResetFrameInterpolation();
+#endif
     ReleasePacketHandle(pIntroFont);
     clear_view_buffer();
     nCannedSceneMode = 0;

@@ -522,7 +522,7 @@ void send_appropriate_message(short attacker, short victim)
             if (RandomBelowOrEqual(100) < 50 &&
                 aeSpecialManeuvers[attacker] !=
                     SPECIAL_MANEUVER_UNKNOWN_9)
-                send_message(nYourWingman, 5);
+                send_message(nYourWingman, RADIO_KILL);
 #ifdef SDL_PORT
         /* An unowned ship has owner -1.  The original indexes side[-1], which
            aliases the final roll-goal words and normally compares false. */
@@ -534,7 +534,7 @@ void send_appropriate_message(short attacker, short victim)
                        (short)acObjOwnersTable[attacker]] ==
                        SIDE_KILRATHI &&
                    nYourWingman == victim) {
-            send_message(acObjOwnersTable[attacker], 5);
+            send_message(acObjOwnersTable[attacker], RADIO_KILL);
         }
     }
 }
@@ -583,7 +583,7 @@ int inflict_damage(short attacker, short victim, short damage,
         if (attacker != -1 &&
             nYourWingman == victim &&
             acObjOwnersTable[attacker] == 0)
-            send_message(victim, 10);
+            send_message(victim, RADIO_WATCH_FIRE);
 
         quadrant = (dot_product(impactDirection,
             &aShipFwdVec[victim]) > 0);
@@ -598,7 +598,7 @@ int inflict_damage(short attacker, short victim, short damage,
             if (attacker != -1 &&
                 aeObjectClass[attacker] ==
                     OBJECT_CLASS_PROJECTILE)
-                PlaySfxWaveFileByNumber(9, victim, 0);
+                PlaySfxWaveFileByNumber(SOUND_ARMOR_HIT, victim, 0);
 
             sideDot = dot_product(impactDirection,
                                   &aShipRightVector[victim]);
@@ -624,7 +624,7 @@ int inflict_damage(short attacker, short victim, short damage,
                             OBJECT_CLASS_SHIP) {
                         if (aeShipSide[attacker] ==
                             SIDE_KILRATHI)
-                            send_message(attacker, 6);
+                            send_message(attacker, RADIO_PRAISE);
                         destroyed = explode(attacker, victim);
                     }
                 } else {
@@ -641,7 +641,7 @@ int inflict_damage(short attacker, short victim, short damage,
             if (attacker != -1 &&
                 aeObjectClass[attacker] ==
                     OBJECT_CLASS_PROJECTILE)
-                PlaySfxWaveFileByNumber(10, victim, 0);
+                PlaySfxWaveFileByNumber(SOUND_SHIELD_HIT, victim, 0);
         }
     }
     return 0;
@@ -738,7 +738,7 @@ int internal_damage(short attacker, short victim, short damage,
                 asShipAccumulatedDmg[victimIndex] +
                 MaxShort(1, (damage / 10)));
             if (RandomBelowOrEqual(1000) < 35 && attacker != 0)
-                send_message(victim, 4);
+                send_message(victim, RADIO_HELP);
         }
         if (asShipAccumulatedDmg[victimIndex] >= damageCapacity)
             return explode(attacker, victim);
@@ -918,16 +918,16 @@ int your_internal_damage(short attacker, short damage, short quadrant)
             if (severity < 4)
                 pilot_hit(0);
             else if (severity < 7)
-                damage_your_component(7, 2, 4);
+                damage_your_component(COMPONENT_EJECTOR, 2, 4);
             else
-                damage_your_component(6, 4, 4);
+                damage_your_component(COMPONENT_ACCEL_ABSORBERS, 4, 4);
             break;
         case 1:
             if (quadrant != 1) {
                 events++;
                 break;
             }
-            damage_your_component(0, 1, 3);
+            damage_your_component(COMPONENT_ION_DRIVE, 1, 3);
             damage_ion_drive(0, 1, 3);
             break;
         case 2:
@@ -941,15 +941,16 @@ int your_internal_damage(short attacker, short damage, short quadrant)
 #endif
                 3) == 0)
                 return explode(attacker, 0);
-            if (damage_your_component(1, 1, 4) == 4)
+            if (damage_your_component(COMPONENT_POWER_PLANT, 1, 4) ==
+                COMPONENT_DESTROYED)
                 return explode(attacker, 0);
             break;
         case 3:
             if (severity < 9) {
-                damage_your_component(2, 1, 4);
+                damage_your_component(COMPONENT_SHIELD_GENERATOR, 1, 4);
                 revise_shields(0);
             } else
-                damage_your_component(8, 2, 4);
+                damage_your_component(COMPONENT_REPAIR_SYSTEMS, 2, 4);
             break;
         case 4:
             acShipDmg[0]++;
@@ -1013,11 +1014,12 @@ int your_internal_damage(short attacker, short damage, short quadrant)
                 events++;
             } else {
                 if (severity < 7) {
-                    damage_your_component(4, 2, 3);
-                    if (acPlayerComponentDamageList[4] >= 4)
+                    damage_your_component(COMPONENT_INTERCOM, 2, 3);
+                    if (acPlayerComponentDamageList[COMPONENT_INTERCOM] >=
+                        COMPONENT_DESTROYED)
                         acShipCommunicatorArray[0] = -1;
                 } else
-                    damage_your_component(5, 4, 4);
+                    damage_your_component(COMPONENT_TARGET_TRACKING, 4, 4);
             }
             break;
         }
@@ -1027,7 +1029,7 @@ int your_internal_damage(short attacker, short damage, short quadrant)
 /* Function start: 0x41F5D0 */
 unsigned int check_computer_damage(void)
 {
-    damage_your_component(3, 1, 3);
+    damage_your_component(COMPONENT_COMPUTER, 1, 3);
     return 0;
 }
 
@@ -1057,7 +1059,7 @@ void repair_internal_damage(void)
 #endif
 
 #ifndef SDL_PORT
-    if ((short)acPlayerComponentDamageList[component] >= 4)
+    if ((short)acPlayerComponentDamageList[component] >= COMPONENT_DESTROYED)
         return;
 #endif
     if (RandomBelowOrEqual(
@@ -1076,17 +1078,19 @@ void repair_internal_damage(void)
 #ifdef SDL_PORT
         /* The Mac body guards the selected component in each repair case.
            Retail Win32 instead reads an uninitialized component above. */
-        if (acPlayerComponentDamageList[2] >= 4)
+        if (acPlayerComponentDamageList[COMPONENT_SHIELD_GENERATOR] >=
+            COMPONENT_DESTROYED)
             break;
 #endif
-        ReportComponentRepaired(2, 1);
+        ReportComponentRepaired(COMPONENT_SHIELD_GENERATOR, 1);
         break;
     case 1:
 #ifdef SDL_PORT
-        if (acPlayerComponentDamageList[0] >= 4)
+        if (acPlayerComponentDamageList[COMPONENT_ION_DRIVE] >=
+            COMPONENT_DESTROYED)
             break;
 #endif
-        if (ReportComponentRepaired(0, 2) != 0)
+        if (ReportComponentRepaired(COMPONENT_ION_DRIVE, 2) != 0)
             damage_ion_drive(0, -1, 3);
         break;
     case 2:
@@ -1318,7 +1322,7 @@ unsigned int analyze_kill(short attacker, short victim)
             aeShipSide[attacker];
     new_space_music_changes(attacker, victim);
     if (enemy) {
-        send_message(attacker, 5);
+        send_message(attacker, RADIO_KILL);
         score_for_kill(attacker, victim);
         if (attacker == 0)
             nPlayerKillTotal++;
@@ -1385,7 +1389,7 @@ short Explosion(short obj)
              (missionShip != -1 &&
               anShipMissionShips[obj] == missionShip) ||
              RandomBelow(100) < 3)) {
-            send_message(obj, 7);
+            send_message(obj, RADIO_DYING);
         }
         if (acShipRating[obj] != -1 &&
             acShipRating[obj] != RATING_ACE_ICEMAN)
@@ -1399,7 +1403,7 @@ short Explosion(short obj)
                     break;
             }
             if (missionShip < 10)
-                send_message(missionShip, 5);
+                send_message(missionShip, RADIO_KILL);
             nYourWingman = -1;
         }
         set_special(obj, SPECIAL_MANEUVER_UNKNOWN_9);
@@ -1452,7 +1456,7 @@ short Explosion(short obj)
                 aeObjectTypeList[obj]].explosionDamage);
     }
     if (asObjectScreenXList[obj] != (short)0x8001)
-        PlaySfxWaveFileByNumber(4, obj, 0);
+        PlaySfxWaveFileByNumber(SOUND_EXPLOSION, obj, 0);
     return explosion;
 }
 
@@ -1541,7 +1545,7 @@ int explode(short attacker, short victim)
                 reset_maneuver(victim, MANEUVER_OUTA_HERE);
                 acShipDmg[victim] =
                     (acShipDmg[victim] / 2);
-                send_message(victim, 6);
+                send_message(victim, RADIO_PRAISE);
                 return 0;
             }
             if (RandomBelowOrEqual(1) == 0)
@@ -1550,10 +1554,8 @@ int explode(short attacker, short victim)
             return 0;
     }
 #ifdef SDL_PORT
-    /* Special-maneuver state exists only for the twelve ship slots.  The
-       original evaluates this lookup before rejecting non-ship objects, so
-       exploding a projectile in a later object slot reads the following
-       ship-mission table. */
+    /* Special maneuvers exist only for the twelve ship slots; the
+       original reads past them for later objects. */
     if (victim >= 0 && victim < 12 &&
         aeSpecialManeuvers[victim] ==
             SPECIAL_MANEUVER_UNKNOWN_9 &&
@@ -2450,9 +2452,9 @@ unsigned int replenish_shields(short ship)
 {
     signed char shield;
 
-    if (ship == 0 && acPlayerComponentDamageList[1] > 0 &&
+    if (ship == 0 && acPlayerComponentDamageList[COMPONENT_POWER_PLANT] > 0 &&
         nCurrentSpaceFrameValue %
-            (acPlayerComponentDamageList[1] + 1) != 0)
+            (acPlayerComponentDamageList[COMPONENT_POWER_PLANT] + 1) != 0)
         return 0;
     for (shield = 0; shield <= 1; shield++) {
         if (aasShipShield[ship][shield] >
@@ -2475,9 +2477,9 @@ unsigned int replenish_weapon_energy_bank(short ship)
     short shieldEnergy;
     short maximumShield;
 
-    if (ship == 0 && acPlayerComponentDamageList[1] != 0 &&
+    if (ship == 0 && acPlayerComponentDamageList[COMPONENT_POWER_PLANT] != 0 &&
         (unsigned short)RandomInRange(0, 4) <
-            acPlayerComponentDamageList[1])
+            acPlayerComponentDamageList[COMPONENT_POWER_PLANT])
         return 0;
     energy = asShipWpnEnergyList[ship];
     if (energy < 100) {
@@ -2502,10 +2504,10 @@ unsigned int replenish_weapon_energy_bank(short ship)
 /* Function start: 0x4218D0 */
 void accelerate(short amount)
 {
-    if (malf(0) != 0) {
+    if (malf(COMPONENT_ION_DRIVE) != 0) {
         amount = (amount - 2);
         if (nCurrentSpaceFrameValue % 3 == 0)
-            PlaySfxWaveFileByNumber(3, -1, 0);
+            PlaySfxWaveFileByNumber(SOUND_DRIVE_MALFUNCTION, -1, 0);
     }
 #ifdef SDL_PORT
     /* Negative throttle steps are valid; shifting them is undefined in C. */
@@ -2522,8 +2524,8 @@ void your_afterburner(void)
 
     if (anShipFuelsTable[0] <= 0)
         return;
-    if (malf(0) != 0) {
-        PlaySfxWaveFileByNumber(3, -1, 0);
+    if (malf(COMPONENT_ION_DRIVE) != 0) {
+        PlaySfxWaveFileByNumber(SOUND_DRIVE_MALFUNCTION, -1, 0);
         return;
     }
     if (aeSpecialManeuvers[0] !=
@@ -2541,6 +2543,6 @@ void your_afterburner(void)
         nAfterburnerSoundDeadline = 0;
     if (nCurrentSpaceFrameValue > nAfterburnerSoundDeadline) {
         nAfterburnerSoundDeadline = nCurrentSpaceFrameValue + 6;
-        PlaySfxWaveFileByNumber(12, -1, 0);
+        PlaySfxWaveFileByNumber(SOUND_AFTERBURNER, -1, 0);
     }
 }

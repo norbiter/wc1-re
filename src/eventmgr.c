@@ -454,10 +454,8 @@ void CaptureMouseCursorBackground(void)
         return;
 
 #ifdef SDL_PORT
-    /* Draw at the newest queued mouse position, including during the frame
-     * limiter's idle redraws.  Do not consume events or change the position
-     * used by game logic: a queued click must keep its original coordinates.
-     * Keyboard and joystick pointer moves use this same event queue. */
+    /* Draw at the newest queued mouse position without consuming events,
+     * so a queued click keeps its own coordinates. */
     x = stMouseCursorState.x;
     y = stMouseCursorState.y;
     for (event = pInputEventTail; event != 0; event = event->previous) {
@@ -1396,7 +1394,8 @@ unsigned int IsVectorWithinRange(FixedVector *vector, short range)
 {
     int magnitude = Vector_magnitude(vector);
 
-    if (abs(range << 8) >= magnitude)
+    /* range can be negative, which C will not shift: multiply instead. */
+    if (abs(range * 0x100) >= magnitude)
         return 1;
     return 0;
 }

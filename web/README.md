@@ -25,7 +25,7 @@ with the enhanced renderer.
   Emscripten pthreads, which need `SharedArrayBuffer`. The page therefore has
   to be served with `Cross-Origin-Opener-Policy: same-origin` and
   `Cross-Origin-Embedder-Policy: require-corp`. `web/serve.py` sends both.
-  The SDL audio device is opened on the main thread (`src/sdl/audio.c`),
+  The SDL audio device is opened on the main thread (`src/port/audio/audio.c`),
   where SDL's Web Audio backend lives.
 - **LZO:** miniLZO is built from the LZO 2.10 tarball, which the build
   downloads and checks against its SHA-256.

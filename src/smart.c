@@ -34,7 +34,7 @@ FixedVector aShipRightVector[64]; /* 0x0059b6e0 */
 FixedVector aShipUpVector[64]; /* 0x0059b9e0 */
 FixedVector aShipFwdVec[64]; /* 0x0059bce0 */
 HazardField *pActiveHazardField; /* 0x0059bfe0 */
-signed char acPlayerComponentDamageList[9]; /* 0x0059bff0 */
+signed char acPlayerComponentDamageList[COMPONENT_COUNT]; /* 0x0059bff0 */
 signed char abFlightPathList[MISSION_OBJECTIVE_COUNT]; /* 0x0059c000 */
 FixedVector aShipVelocity[SPACE_OBJECT_COUNT]; /* 0x0059c010 */
 short anYawTarget[16]; /* 0x0059c310 */
@@ -738,14 +738,14 @@ void intelligence_events(short obj)
         aeObjectClass[0] == OBJECT_CLASS_SHIP &&
         acWingmanMessageStatesArray[nYourWingman] == -1) {
         if (previousStress < 15 && acShipStressList[obj] >= 15) {
-            send_message(obj, 4);
+            send_message(obj, RADIO_HELP);
         } else {
             playerDamage = evaluate_damage(0);
             if (RandomBelow(1000) < 4 && playerDamage < 35) {
                 if (evaluate_damage(obj) > playerDamage)
-                    send_message(obj, 8);
+                    send_message(obj, RADIO_RETURN);
                 else
-                    send_message(obj, 4);
+                    send_message(obj, RADIO_HELP);
             }
         }
     }

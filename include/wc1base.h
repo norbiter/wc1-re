@@ -363,6 +363,57 @@ typedef char MouseCursorState_size_must_be_0x1c[
 #define VDU_MODE_TRANSMISSION         6 /* vid_transmit, right */
 #define VDU_MODE_INFO                 8 /* show_info_disp, left */
 
+/* The ship's components, in apszComponentNames' order. */
+#define COMPONENT_ION_DRIVE           0
+#define COMPONENT_POWER_PLANT         1
+#define COMPONENT_SHIELD_GENERATOR    2
+#define COMPONENT_COMPUTER            3
+#define COMPONENT_INTERCOM            4
+#define COMPONENT_TARGET_TRACKING     5
+#define COMPONENT_ACCEL_ABSORBERS     6
+#define COMPONENT_EJECTOR             7
+#define COMPONENT_REPAIR_SYSTEMS      8
+#define COMPONENT_COUNT               9
+/* A component's damage level once it no longer works. */
+#define COMPONENT_DESTROYED           4
+
+/* The radio messages, slots of each speaker's lines in COMMUNIC.DAT, as
+ * send_message and real_vid_transmit number them. */
+#define RADIO_AFFIRMATIVE             0
+#define RADIO_NEGATIVE                1
+#define RADIO_ENEMY_SIGHTED           2
+#define RADIO_ATTACK                  3
+#define RADIO_HELP                    4
+#define RADIO_KILL                    5
+#define RADIO_PRAISE                  6
+#define RADIO_DYING                   7
+#define RADIO_RETURN                  8 /* "Let's go home"; landing cleared */
+#define RADIO_DEPART                  9 /* back to base; landing refused */
+#define RADIO_WATCH_FIRE              10
+
+/* Sound effects, as PlaySfxWaveFileByNumber numbers them, named after
+ * where they play. The rest play at moments that do not say what they are. */
+#define SOUND_SHIP_FLYBY              2 /* a ship passes close */
+#define SOUND_DRIVE_MALFUNCTION       3
+#define SOUND_EXPLOSION               4
+#define SOUND_ASTEROID_PASS           6 /* an asteroid passes close */
+#define SOUND_SPARKS                  7
+#define SOUND_ARMOR_HIT               9 /* a shot gets through the shields */
+#define SOUND_SHIELD_HIT              10
+#define SOUND_AFTERBURNER             12
+#define SOUND_DEBRIS                  13 /* tumbling wing and hull debris */
+#define SOUND_CANOPY                  15
+#define SOUND_MISSILE_LOCKING         21
+#define SOUND_MISSILE_LOCKED          22
+#define SOUND_STATIC                  23
+#define SOUND_SELECT                  25
+#define SOUND_COCKPIT_EXPLOSION       27
+#define SOUND_COLLISION               28
+#define SOUND_DAMAGE_ALARM            32
+#define SOUND_EJECT                   33
+#define SOUND_DRIP                    35 /* the barracks' leak */
+#define SOUND_ATTENTION               36 /* the funeral's "Atten-SHUN!" */
+
 /* ConversationSceneRecord.shot: the camera shot SceneDirector cuts to, named
  * after the function that draws it. */
 #define SCENE_SHOT_END                    -2 /* ends the scene */

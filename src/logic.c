@@ -490,7 +490,7 @@ short try2rout(short obj)
     } else {
         reset_mission_type(obj, MISSION_TYPE_ROUT);
         if (obj == nYourWingman)
-            send_message(obj, 9);
+            send_message(obj, RADIO_DEPART);
     }
     return canContinue == 0;
 }
@@ -1709,10 +1709,8 @@ unsigned int InitializeConstellationObject(
     asObjectViewFrames[object] = 0;
     aeObjectTypeList[object] = OBJECT_TYPE_HORNET;
 #ifdef SDL_PORT
-    /* SM2's backdrops number PLANETS1.VGA's shapes from 12, which the DOS
-       SM2.EXE loads by name (CreateBackdrop 156:04ea), as wcdx's SM2 does.
-       The Kilrathi Saga SM2.EXE kept WC1's PLANETS.VGA alone, whose twelve
-       shapes end before them, so its skies were empty. */
+    /* SM2's backdrops are PLANETS1.VGA's shapes from 12, which DOS SM2.EXE
+       loads; the Kilrathi Saga's SM2.EXE left those skies empty. */
     if (definition->shapePacket >= 12)
         apObjShapeArray[object] =
             PacketLoad("PLANETS1.VGA", (definition->shapePacket - 12), 0, 0, 0);

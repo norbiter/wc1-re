@@ -776,7 +776,7 @@ void update_lights(void)
             SetCockpitLightBlink(3, 2);
             if (nCurrentDamageAlarmSfxHandle == 0 ||
                 nCurrentSpaceFrameValue % 10 == 0)
-                PlaySfxWaveFileByNumber(0x20, -1, 0);
+                PlaySfxWaveFileByNumber(SOUND_DAMAGE_ALARM, -1, 0);
         } else if (nCurrentDamageAlarmSfxHandle != 0) {
             FlushSoundEffectsAndLog(
                 nCurrentDamageAlarmSfxHandle, 1);
@@ -1467,7 +1467,7 @@ void flag_reached(short objective, short reached)
                 anShipMissionShips[0] &&
             aeObjectTypeList[carrierObject] !=
                 OBJECT_TYPE_TIGERS_CLAW)
-            send_message(carrierObject, 6);
+            send_message(carrierObject, RADIO_PRAISE);
         flag_objective(objective, 1);
     }
     if (advanceDestination != 0)
@@ -1883,12 +1883,12 @@ short CheckTargetLockMalfunction(void)
 {
     short countdown;
 
-    if (malf(5) != 0) {
+    if (malf(COMPONENT_TARGET_TRACKING) != 0) {
         countdown = -10;
         lock_off();
         countdown = (countdown - RandomBelowOrEqual(30));
         nTargetLockCountdown = countdown;
-        PlaySfxWaveFileByNumber(7, -1, 0);
+        PlaySfxWaveFileByNumber(SOUND_SPARKS, -1, 0);
         return 1;
     }
     return 0;
@@ -1899,18 +1899,18 @@ short decrement_lock_time(short screenX)
 {
     (void)screenX;
     if (nTargetLockCountdown > 0) {
-        if (malf(5) == 0) {
+        if (malf(COMPONENT_TARGET_TRACKING) == 0) {
             nTargetLockCountdown--;
             bTargetLockAcquired =
                 nTargetLockCountdown == 0;
             if (bTargetLockAcquired != 0) {
                 if (CheckTargetLockMalfunction() == 0)
-                    PlaySfxWaveFileByNumber(0x16, -1, 0);
+                    PlaySfxWaveFileByNumber(SOUND_MISSILE_LOCKED, -1, 0);
                 CockpitMessage(_(pszMissileLockedMessage),
                                cRedColour, 2);
                 return 1;
             }
-            PlaySfxWaveFileByNumber(0x15, -1, 0);
+            PlaySfxWaveFileByNumber(SOUND_MISSILE_LOCKING, -1, 0);
         }
         return 1;
     }
@@ -1934,7 +1934,8 @@ void target_locking(signed char target)
 #endif
     if (target != -1 &&
         aeShipSide[(short)target] != aeShipSide[0] &&
-        acPlayerComponentDamageList[5] < 4) {
+        acPlayerComponentDamageList[COMPONENT_TARGET_TRACKING] <
+            COMPONENT_DESTROYED) {
         x = asObjectScreenXList[(short)target];
         if (x == -0x7fff)
             return;
@@ -2648,7 +2649,7 @@ void check_target(void)
     }
     if (nTargetLockMode != 0 &&
         (short)(nRenderedSpaceFrame % 8) == 0 &&
-        malf(5) != 0) {
+        malf(COMPONENT_TARGET_TRACKING) != 0) {
         nTargetLockMode = 0;
         malf_sound();
     }
@@ -2957,7 +2958,7 @@ void cockpit_explosion(void)
     if (IsCockpitExplosionActive()) {
         frame = nCockpitExplosionFrame;
         if (frame == 0)
-            PlaySfxWaveFileByNumber(0x1b, -1, 0);
+            PlaySfxWaveFileByNumber(SOUND_COCKPIT_EXPLOSION, -1, 0);
         if (++nCockpitExplosionFrame == 3)
             DrawPendingCockpitDamage();
         if (IsCockpitExplosionActive() &&
@@ -3232,9 +3233,17 @@ void update_cockpit(void)
     check_target();
     repair_internal_damage();
     if (cMissionObjectiveCountValue != 0)
+#ifdef SDL_PORT
+        /* The frame count is a short: past 32767 it wraps negative, and %
+           would pick an objective before the table, as the original read. */
+        update_objective_location(
+            (short)((unsigned short)nCurrentSpaceFrameValue %
+                    (short)cMissionObjectiveCountValue));
+#else
         update_objective_location(
             (nCurrentSpaceFrameValue %
                     (short)cMissionObjectiveCountValue));
+#endif
     if (nCameraViewMode == 0) {
         if (bCockpitlessView == 0)
             RestoreCockpitExplosionBackground();
@@ -3259,7 +3268,7 @@ void update_cockpit(void)
 void PlayCockpitSelectionSfx(short selectionSound)
 {
     (void)selectionSound;
-    PlaySfxWaveFileByNumber(0x19, -1, 0);
+    PlaySfxWaveFileByNumber(SOUND_SELECT, -1, 0);
 }
 
 /* Function start: 0x417F10 */
@@ -3289,8 +3298,8 @@ void SelectCockpitVduMode(short vdu, int mode)
 #endif
     if (nCameraViewMode != 0)
         return;
-    if (malf(3) != 0 ||
-        (mode == VDU_MODE_COMMUNICATIONS && malf(4) != 0)) {
+    if (malf(COMPONENT_COMPUTER) != 0 ||
+        (mode == VDU_MODE_COMMUNICATIONS && malf(COMPONENT_INTERCOM) != 0)) {
         vdu_malf(vdu, 0x17);
         return;
     }

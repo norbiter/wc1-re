@@ -36,7 +36,7 @@ the Makefile compiles without FMA contraction (`-ffp-contract=off`), so every pl
 
 `Ship3dBuildModel()` builds one model and keeps no state between calls, so the game also links it: with
 `--point-cloud` (on with `--enhanced`) it rebuilds, on background threads at start-up, the models whose files are
-missing or not newer than their sprite file (`src/sdl/pointcloud.c`). It exits only if memory runs out.
+missing or not newer than their sprite file (`src/port/graphics/pointcloud.c`). It exits only if memory runs out.
 
 ## How it works
 

@@ -216,11 +216,6 @@ void init_hazard(short obj, FixedVector position, short moving)
     int separation;
 
     hazardMoves = moving;
-#ifdef SDL_PORT
-    /* --fair-asteroids: no rocks aimed at the player's predicted position. */
-    if (SdlFairAsteroidsEnabled())
-        hazardMoves = 0;
-#endif
     if (pActiveHazardField->type == OBJECT_TYPE_ASTEROID_FIELD)
         type = (enum ObjectType)(OBJECT_TYPE_ASTEROID1 +
                                 RandomBelowOrEqual(5));
@@ -246,7 +241,11 @@ void init_hazard(short obj, FixedVector position, short moving)
         } else {
             travelTime = (travelTime -
                                  RandomBelowOrEqual(difficulty()));
+#ifdef SDL_PORT
+            travelTime = MaxShort(SdlHazardMinimumTravelTime(), travelTime);
+#else
             travelTime = MaxShort(7, travelTime);
+#endif
         }
         ScaleFixedVector(&aShipVelocity[0],
                          travelTime << 8, &vector);
@@ -260,7 +259,11 @@ void init_hazard(short obj, FixedVector position, short moving)
     } else {
         point_at(obj, pActiveHazardField->center);
         skew_randomly(obj, 1);
+#ifdef SDL_PORT
+        if (RandomBelow(100) < SdlStillAsteroidChance())
+#else
         if (RandomBelow(100) < 20)
+#endif
             speed = 0;
         else
             speed = asteroid_velocity();
@@ -460,9 +463,15 @@ void update_hazards(void)
         else
             emptySlot = slot;
     }
+#ifdef SDL_PORT
+    if (emptySlot != -1 &&
+        RandomBelowOrEqual(215) <
+            nHazardReferenceSpeed + SdlHazardSpawnBias())
+#else
     if (emptySlot != -1 &&
         RandomBelowOrEqual(215) <
             nHazardReferenceSpeed + 30)
+#endif
         abHazardObjects[emptySlot] = make_hazard();
 }
 
@@ -684,6 +693,7 @@ void ShutdownGameWindow(void)
         SDL_Window *window;
 
         bMainWindowAlive = 0;
+        SdlSetMouseGrab(0);
         if ((dwIxStreamerStatus & 1) != 0)
             ix_streamer_destroy();
         ServiceAudioStream();

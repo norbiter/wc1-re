@@ -338,11 +338,18 @@ int main(short argc, char **argv)
     if (animationDemo == 1) {
         SystemDebugPrintf("Pre animation: %lu.\n",
                           GetFixedOneMillionThunkAlt(0));
+        /* Retail waits for a key before and after, time to read the memory
+         * figures on the developer's monitor. The port shows a black screen
+         * meanwhile, so the animation plays at once and the game goes on. */
+#ifndef SDL_PORT
         WaitForKeyAcknowledge(0);
+#endif
         RunAnimationDemoLoop(animationIndex);
         SystemDebugPrintf("Post animation: %lu.\n",
                           GetFixedOneMillionThunkAlt(0));
+#ifndef SDL_PORT
         WaitForKeyAcknowledge(0);
+#endif
     }
 
     LoadVolumeSettingsFromRegistry();
@@ -961,6 +968,9 @@ unsigned int players_flight_dynamics(void)
         -((aObjectTypeData[type].pitchRate * stRotationInput.y) / 8);
     anObjectRollRotationList[0] =
         -((aObjectTypeData[type].rollRate * stRotationInput.z) / 8);
+#ifdef SDL_PORT
+    SdlApplyGyroAiming();
+#endif
     return 0;
 }
 
@@ -1149,6 +1159,11 @@ unsigned int player_input(void)
                         stLastPolledFlightInput.x;
                     stRotationInput.x =
                         -stLastPolledFlightInput.y;
+#ifdef SDL_PORT
+                    /* The launcher's "Mouse turning speed". */
+                    stRotationInput.y = SdlScaleJoystickTurn(stRotationInput.y);
+                    stRotationInput.x = SdlScaleJoystickTurn(stRotationInput.x);
+#endif
                 }
             }
 #ifdef SDL_PORT
@@ -1584,9 +1599,10 @@ int HandleSpaceFlightControls(void)
 #else
                 control != 0 &&
 #endif
-                acPlayerComponentDamageList[7] != 4) {
+                acPlayerComponentDamageList[COMPONENT_EJECTOR] !=
+                    COMPONENT_DESTROYED) {
                 if (RandomInRange(
-                        0, acPlayerComponentDamageList[7]) == 0)
+                        0, acPlayerComponentDamageList[COMPONENT_EJECTOR]) == 0)
                     nArcadeState = ARCADE_STATE_EJECTED;
                 else
                     malf_sound();
@@ -1948,13 +1964,24 @@ int HandleSpaceFlightControls(void)
         break;
     case SCAN_M:
         if (notRepeated && control != 0) {
+#ifdef SDL_PORT
+            /* 1 is as silent as 0 (anVolumeLevels[1 / 2]). */
+            if (nMusicVolumeSetting / 2 == 0)
+#else
             if (nMusicVolumeSetting == 0)
+#endif
                 nMusicVolumeSetting = 20;
             else
                 nMusicVolumeSetting = 0;
             SetMusicStreamVolume(
                 anVolumeLevels[
                     nMusicVolumeSetting / 2]);
+#ifdef SDL_PORT
+            /* The Kilrathi Saga saved the volumes only from its Ctrl+arrow
+               keys, which the port gives up for steering (issue #46): the
+               toggle's choice holds at the next start too. */
+            SaveVolumeSettingsToRegistry();
+#endif
             ShowOnScreenMessage(0, 0, _("MUSIC VOLUME: %d."),
                                 nMusicVolumeSetting / 2);
             return 0;
@@ -1962,13 +1989,20 @@ int HandleSpaceFlightControls(void)
         break;
     case SCAN_S:
         if (control != 0 && notRepeated) {
+#ifdef SDL_PORT
+            if (nSfxVolumeSetting / 2 == 0)
+#else
             if (nSfxVolumeSetting == 0)
+#endif
                 nSfxVolumeSetting = 20;
             else
                 nSfxVolumeSetting = 0;
             SetSoundEffectsVolume(
                 anVolumeLevels[
                     nSfxVolumeSetting / 2]);
+#ifdef SDL_PORT
+            SaveVolumeSettingsToRegistry();
+#endif
             ShowOnScreenMessage(0, 0, _("SFX VOLUME: %d."),
                                 nSfxVolumeSetting / 2);
             return 0;
@@ -1996,7 +2030,7 @@ int HandleSpaceFlightControls(void)
         if (notRepeated) {
             nTargetLockMode =
                 (nTargetLockMode == 0);
-            PlaySfxWaveFileByNumber(0x19, -1, 0);
+            PlaySfxWaveFileByNumber(SOUND_SELECT, -1, 0);
             if (get_mode(VDU_RIGHT) == VDU_MODE_TARGET) {
                 InvalidateVduMode(VDU_RIGHT);
                 return 0;
@@ -2032,6 +2066,9 @@ unsigned int Draw_3Space_Frame(void)
     nFrameSkipCounter = nFrameSkip;
     nRenderedSpaceFrame++;
     transform_objects_to_your_view();
+#ifdef SDL_PORT
+    SdlSnapshotFlightTransform();
+#endif
     update_star_field();
     place_exhaust_on_ships();
 #ifdef SDL_PORT
@@ -2294,7 +2331,7 @@ int RunSpaceFlight(short entryNavPoint)
             frameReady = 0;
 #ifdef SDL_PORT
             /* Interpolated frames lead up to this one while waiting. */
-            SdlDeferFlightFrame();
+            SdlDeferFlightFrame(1);
 #endif
             DIBslam();
             DIBslamReal();

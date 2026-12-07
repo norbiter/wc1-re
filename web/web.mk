@@ -20,7 +20,7 @@ LZO_URL = https://www.oberhumer.com/opensource/lzo/download/lzo-$(LZO_VERSION).t
 LZO_SHA256 = c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072
 LZO_TARBALL = 3rdparty/lzo-$(LZO_VERSION).tar.gz
 WEB_LZO_DIR = $(WEB_OUT_DIR)/minilzo
-WEB_LAUNCHER_OBJ = $(WEB_OUT_DIR)/obj/sdl/launcher.o
+WEB_LAUNCHER_OBJ = $(WEB_OUT_DIR)/obj/port/platform/launcher.o
 
 # Every object is built with -pthread: the ix mixer and streamer are real
 # threads, and wasm-ld refuses to mix shared and unshared memory.
@@ -39,7 +39,7 @@ WEB_LINK = -pthread -sUSE_SDL=2 -sASYNCIFY -sASYNCIFY_STACK_SIZE=1048576 \
 
 # EM_ASM (JavaScript inline in C) needs the GNU dialect; the files that use
 # it get -std=gnu11 after the build's -std=c11.
-WEB_EM_ASM_OBJS = $(WEB_OUT_DIR)/obj/sdl/pointcloud.o
+WEB_EM_ASM_OBJS = $(WEB_OUT_DIR)/obj/port/graphics/pointcloud.o
 $(WEB_EM_ASM_OBJS): MODERN_CFLAGS += -std=gnu11
 
 $(LZO_TARBALL):

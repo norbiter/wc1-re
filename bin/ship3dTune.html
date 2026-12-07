@@ -2,8 +2,8 @@
 <!-- Fork-only: interactive tuner for the ship3d lighting constants.
 
      It loads a ship's PLY, .light sidecar and GAME.PAL and shades the points
-     with a JavaScript copy of src/sdl/ship3d.c (rim, Fresnel, light vector)
-     and src/sdl/hullfield.c (the ambient-occlusion probe).  Keep the two in
+     with a JavaScript copy of src/port/graphics/ship3d.c (rim, Fresnel, light vector)
+     and src/port/graphics/hullfield.c (the ambient-occlusion probe).  Keep the two in
      step if the C changes.
 
      Serve the repository root and open the page:
@@ -86,7 +86,7 @@
 <script>
 "use strict";
 
-// ---- parameters (defaults = src/sdl/ship3d.c) ---------------------------
+// ---- parameters (defaults = src/port/graphics/ship3d.c) ---------------------------
 const DEFAULTS = {
   aoStrength: 0.2, rimStrength: 0.3, rimPower: 2.0, fresnelStrength: 0.6,
   lightX: -0.40, lightY: -0.55, lightZ: -0.73,

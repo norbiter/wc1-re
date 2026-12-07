@@ -59,6 +59,7 @@ cp packaging/NFD-LICENSE.txt "$stage_dir/NFD-LICENSE.txt"
 cp third_party/anonymouspro/OFL.txt "$stage_dir/SWC-HUD-FONT-OFL.txt"
 cp third_party/spacewingleader/README.md "$stage_dir/SPACE-WING-LEADER-FONT.txt"
 cp third_party/tinysoundfont/LICENSE "$stage_dir/TINYSOUNDFONT-LICENSE.txt"
+cp third_party/stb/LICENSE "$stage_dir/STB-LICENSE.txt"
 cp third_party/generaluser/LICENSE.txt "$stage_dir/GENERALUSER-GS-LICENSE.txt"
 cp third_party/generaluser/GeneralUser-GS.sf2 "$stage_dir/swc-music.sf2"
 
@@ -128,6 +129,16 @@ else
     test -f "$stage_dir/SDL2.dll"
     test -f "$stage_dir/liblzo2-2.dll"
 fi
+
+# sdl2-compat, which some distributions ship as SDL2, loads SDL3 at run time
+# and would leave the package without it.
+for library in "$stage_dir"/SDL2.dll "$stage_dir"/libSDL2*; do
+    test -e "$library" || continue
+    if grep -aqE 'SDL2COMPAT|SDL3\.dll|libSDL3\.' "$library"; then
+        echo "$(basename "$library") is sdl2-compat, which needs SDL3; package SDL2 itself." >&2
+        exit 1
+    fi
+done
 
 (
     cd "$stage_dir"

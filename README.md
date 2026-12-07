@@ -5,8 +5,8 @@ Commander: The Kilrathi Saga* (1996). The rebuilt `WC1.EXE` matches the
 original byte for byte.
 
 It also provides a native port for Windows, Linux, and macOS that plays the
-Kilrathi Saga and FM Towns versions, the original DOS release (in part), and the
-Super Wing Commander Mac demo.
+Kilrathi Saga, DOS and FM Towns versions, and Super Wing Commander for the Mac,
+its demo and the 3DO.
 
 No original game data or Sega CD voice recordings are included.
 
@@ -15,139 +15,127 @@ No original game data or Sega CD voice recordings are included.
 This is a personal fork that tracks upstream
 ([neuromancer/wc1-re](https://github.com/neuromancer/wc1-re)) and keeps the
 SDL2 port building and playable, with some fork-only features and fixes on top.
-It does not pursue a byte-identical reconstruction itself: the upstream
-reconstruction tooling (`make report`, `make compare`, `make verify`) is
-inherited but not part of this fork's workflow. Nothing here is pushed back to
-upstream; if it is published, it goes to a separate fork.
+Nothing here is pushed back to upstream; if it is published, it goes to a
+separate fork.
 
-To keep rebasing onto upstream cheap, fork changes stay small and live in
-`src/sdl/` or in the `SDL_PORT` arm of conditionals in shared source. See
-[AGENTS.md](AGENTS.md) for the working rules.
+To keep merging from upstream cheap, fork changes stay small and live in files
+of their own in `src/port/` or in the `SDL_PORT` arm of conditionals in shared
+source. See [AGENTS.md](AGENTS.md) for the working rules.
+
+Players and modders are invited to discuss wc1-re in the `#wc1-re` channel of
+the [Wing Commander Dev Discord](https://discord.gg/p8aKxvWKq).
 
 If you find this project useful, you can [support its development through
 GitHub Sponsors](https://github.com/sponsors/neuromancer).
 
+## Supported releases
+
+- *Wing Commander: The Kilrathi Saga* (1996), with Secret Missions 1 and 2
+- *Wing Commander I: 35th Anniversary Edition*, from GOG and Steam: both its
+  Kilrathi Saga and DOS versions
+- *Wing Commander* for DOS (1990), with Secret Missions 1 and 2 and the German
+  fan translation
+- *Wing Commander* for the FM Towns
+- Secret Missions 1.5, the fans' port of *Super Wing Commander*'s Covert
+  Missions
+- *Super Wing Commander* for the Mac, and its demo
+- *Super Wing Commander* for the 3DO
+- The Sega CD voice recordings, for voiced dialogue and radio messages
+
 ## Screenshots
 
-| Mission briefing | Tiger's Claw hangar |
-| --- | --- |
-| [![Mission briefing and flight path aboard the Tiger's Claw](screenshots/mission-briefing.png)](screenshots/mission-briefing.png) | [![Fighter parked in the Tiger's Claw hangar](screenshots/tigers-claw-hangar.png)](screenshots/tigers-claw-hangar.png) |
+With the enhanced renderer and, in *Wing Commander*, the double-resolution
+HUD text.
 
-| Title sequence | Cockpit combat |
+<h3 align="center">Wing Commander: The Kilrathi Saga</h3>
+
+| [![A Wing Commander cockpit in combat, with Spirit on the radio](screenshots/wc1-cockpit-combat.png)](screenshots/wc1-cockpit-combat.png) | [![A Kilrathi taunt over the radio, in the double-resolution font](screenshots/wc1-kilrathi-taunt.png)](screenshots/wc1-kilrathi-taunt.png) | [![The chase camera behind the player's fighter, in the original letterbox](screenshots/wc1-chase-camera.png)](screenshots/wc1-chase-camera.png) |
+| --- | --- | --- |
+
+<h3 align="center">Super Wing Commander (Mac)</h3>
+
+| [![A Super Wing Commander cockpit with a Salthi in the sights](screenshots/swc-cockpit.png)](screenshots/swc-cockpit.png) | [![A Super Wing Commander dogfight seen from the chase camera](screenshots/swc-chase-camera.png)](screenshots/swc-chase-camera.png) |
 | --- | --- |
-| [![Wing Commander title screen](screenshots/title-screen.png)](screenshots/title-screen.png) | [![Cockpit combat targeting a Dralthi](screenshots/cockpit-combat.png)](screenshots/cockpit-combat.png) |
+
+<h3 align="center">Launcher</h3>
+
+<p align="center">
+  <a href="screenshots/launcher-joystick.png"><img src="screenshots/launcher-joystick.png" width="600" alt="The launcher's Joystick tab, showing what each gamepad control does"></a>
+</p>
 
 ## Download and play
 
-Download the package for your platform from
+Get the package for your platform from
 [GitHub Releases](https://github.com/neuromancer/wc1-re/releases):
 
 - **macOS 15 or later:** open the `.dmg` for Apple Silicon (`arm64`) or Intel
   (`x86_64`) and drag **Wing Commander** into **Applications**.
-- **Windows:** run the `-setup.exe` installer, then open **Wing Commander**
-  from the Start Menu.
-- **Steam Deck / Linux:** in Desktop Mode, install the `.flatpak` with
-  `flatpak install --user ./downloaded.flatpak` (replace the filename), then add
-  **Wing Commander** to Steam as a non-Steam game. In Game Mode the launcher
-  fills the screen, with its settings and controls in tabs and the joystick
-  calibration in the same window.
-- **Portable ZIPs** for Windows, macOS, and Linux: extract and run, keeping the
-  bundled files together.
+- **Windows:** run the `-setup.exe` installer.
+- **Steam Deck / Linux:** install the `.flatpak` with
+  `flatpak install --user ./downloaded.flatpak`, then add **Wing Commander** to
+  Steam as a non-Steam game.
+- **Portable ZIPs** for Windows, macOS and Linux: extract and run.
 
-Game data is not included. Open the app, choose a detected installation or use
-**Add path…** to select the game's folder: a Steam or GOG copy's main folder,
-or any folder containing `GAMEDAT`. Then select **Start WC1**. The launcher
-remembers your folder and options.
+Game data is not included. Open the app, pick a detected installation or use
+**Add path…** to select the game's folder (a Steam or GOG copy's main folder,
+or any folder containing `GAMEDAT`), then select **Start WC1**.
 
-- **Secret Missions:** with Kilrathi Saga or DOS data that includes the
-  expansions, the launcher also offers **Start SM1** and **Start SM2**, and can
-  transfer a pilot from an existing save with their statistics and awards. Both
-  releases play the expansions the same way, following the Kilrathi Saga, but
-  SM2's captured Dralthi keeps its DOS disguise: in the stealth missions the
-  Kilrathi ignore it until it fires on them. SM2's barracks poster can again
-  be clicked for a closer look, as in the DOS release. With DOS data, SM2
-  keeps its saved games in `GAMEDAT/CRUSADE.WLD`, as the DOS release does, so
-  your DOS SM2 saves carry over.
-- **Secret Missions 1.5:** the fans' port of *Super Wing Commander*'s Covert
-  Missions plays on SM2. Put its four files (`CAMP.015`, `MODULE.015`,
-  `BRIEFING.015` and `TITL15.VGA`, from either its DOS or its Kilrathi Saga
-  package) in `GAMEDAT` beside SM2's, and the launcher offers **Start SM1.5**
-  (`--campaign=sm15` on the command line). It shares SM2's saved games, as its
-  patched executable does. Its first briefing plays without the edited
-  `MODULE.015` the Kilrathi Saga needs.
-- **Languages:** choose **Español**, **Français**, or **Japanese (FM Towns)**
-  in the launcher's **Language** menu.
-- **German fan translation:** a DOS installation you have patched yourself
-  with the German fan translation shows its German text, including the menus
-  and cockpit messages it translates in `WC.EXE`. The launcher's **Language**
-  menu then shows **German** only, and some artwork may stay in English.
-- **Music and sound effects:** the launcher's **Music** and **Sound** menus
-  choose each on its own. A *Kilrathi Saga* installation offers its own
-  **Digital** music and effects, or the DOS ones on an **AdLib** or a
-  **Roland MT-32**; a DOS installation offers the AdLib and the MT-32.
-- **Roland MT-32:** the DOS music and effects can play on an emulated MT-32 or
-  CM-32L. Put your own control and PCM ROM files in a folder, choose
-  **Roland MT-32** under **Music** or **Sound** in the launcher, and select the
-  folder with **MT-32 ROMs…**, which appears with it. The launcher names the
-  machine it found, preferring the CM-32L. Music and effects on one MT-32
-  share its channels as the original does. Without usable ROMs the AdLib
-  plays instead. The command line takes `--music=default|adlib|mt32`,
-  `--sound=default|adlib|mt32`, `--mt32-roms=DIR`, `--mt32-model=ID` (such as
-  `mt32_1_07`) and `--mt32-check`, which reports what a ROM folder holds.
-  Without `--sound`, the effects follow MT-32 music onto the MT-32.
-- **FM Towns:** copy `WC.EXP` and the complete `GAMEDAT` folder from your CD
-  into a writable folder and select it. For CD music, keep the disc image and
-  place its CUE sheet beside `WC.EXP` as `TOWNS.CUE`.
-- **Sega CD voices:** if you own the Sega CD recordings, put them in
-  `Data/Voice` beside `GAMEDAT` to hear voiced WC1 dialogue and radio messages.
-- **Super Wing Commander demo:** download the
-  [Mac demo](https://archive.org/details/super-wing-commander-demo-1.0.2-mac),
-  unzip it, and select its `SuperWing DEMO` folder.
-- **Autosave:** the game saves to slot 8 after starting or loading a campaign
-  and after each mission you survive; manual saves use slots 1–7. You can turn
-  it off under **Gameplay**.
+- **Secret Missions:** **Start SM1** and **Start SM2** appear when the
+  expansions are installed, and can carry a pilot over from a saved game. For
+  Secret Missions 1.5, put `CAMP.015`, `MODULE.015`, `BRIEFING.015` and
+  `TITL15.VGA` in `GAMEDAT` and select **Start SM1.5**. It saves its games in
+  `GAMEDAT/COVERT.WLD`; to go on with one saved in SM2's file, copy that file
+  to `COVERT.WLD`.
+- **Languages:** **Español**, **Français** and **Japanese (FM Towns)** are in
+  the launcher's **Language** menu. A DOS installation patched with the German
+  fan translation plays in German.
+- **Music and sound:** the Kilrathi Saga's digital music and effects, or the
+  DOS ones on an AdLib or a Roland MT-32. For the MT-32, select a folder with
+  your own ROM files under **MT-32 ROMs…**.
+- **FM Towns:** copy `WC.EXP` and the whole `GAMEDAT` folder from the CD into a
+  writable folder. For CD music, put the disc's CUE sheet beside `WC.EXP` as
+  `TOWNS.CUE`.
+- **Sega CD voices:** put the recordings in `Data/Voice` beside `GAMEDAT`.
+- **Super Wing Commander:** copy the Mac CD's files to a folder, keeping their
+  resource forks (MacBinary copies also work), and select it. For the 3DO
+  version, copy the disc's files to a folder, keeping their paths (`launchme`,
+  `gamedat`, `movies`, `vocals`), and select it. For the demo, unzip the
+  [Mac demo](https://archive.org/details/super-wing-commander-demo-1.0.2-mac)
+  and select its `SuperWing DEMO` folder.
+- **Autosave:** the game saves to slot 8 when a campaign starts or loads and
+  after each mission you survive; turn it off under **Gameplay**.
 
 ## Improvements
 
-- Resizable window, fullscreen, and aspect-correct 4:3 presentation.
-- Gamepad support, rumble, and alternative joystick layouts, including
-  WCAT-style four-button controls and, for WC1, a Custom mode that rebinds
-  every gamepad button, trigger and stick axis, and a flight stick's buttons,
-  hats and axes, and a Steam Deck preset.
-- An adjustable joystick dead zone (22% by default, as in the original) and a
-  launcher page that calibrates WC1's joystick. It writes `GAMEDAT/j.cal` as
-  the game's own calibration does, and the game now reads all of that file,
-  not only the centre.
-- Launcher tabs that show the gamepad, keyboard and mouse bindings for WC1
-  and Super Wing Commander and let you rebind keys, mouse buttons and the
-  wheel.
+- A resizable window, fullscreen, aspect-correct 4:3 presentation, and
+  screenshots.
+- Gamepads, flight sticks, the Steam Deck and both Steam Controllers, with
+  rumble, gyro aiming and WCAT-style four-button controls; the launcher shows
+  every binding, changes them, and calibrates the joystick.
 - Fixes to the 1996 release, such as correctly scaled planets, static on
-  knocked-out cockpit displays, landing on the *Tiger's Claw* from any
-  direction, and `Esc` pausing spaceflight.
-- Sound effects balanced against the music and panned with the camera, and
-  mouse wheel throttle control.
-- A game speed choice: spaceflight runs as fast as its frame rate, so the
-  launcher's **Speed** offers **Normal** (the *Kilrathi Saga*'s 20 FPS) and
-  **Slow** (16 FPS). In flight, `[` and `]` (the two keys right of `P`) lower
-  and raise the rate in half steps from 8 to 32 FPS, as the *Kilrathi Saga*'s
-  `Alt+N` and `Alt+M` did; the launcher keeps that rate and offers it as
-  **Custom**. The command line takes `--flight-fps=N`.
-- Optional extras: an enhanced renderer that draws ships at full resolution
-  while keeping the original artwork, cockpit, and HUD, and can also show the
-  flight HUD's text at double resolution (launcher checkbox or `--hires-hud`):
-  cockpit text in Trov's double-resolution cockpit font, for English, and
-  radio messages in the game's larger 11-pixel font; EGA colours; the restored
-  startup intro; a cockpitless view; and a cheat mode.
-
-| Enhanced renderer | Enhanced cockpit combat |
-| --- | --- |
-| [![Enhanced renderer showing two ships at output resolution](screenshots/enhanced-space-objects.webp)](screenshots/enhanced-space-objects.webp) | [![Enhanced renderer during cockpit combat](screenshots/enhanced-cockpit-combat.webp)](screenshots/enhanced-cockpit-combat.webp) |
+  knocked-out cockpit displays and landing on the *Tiger's Claw* from any
+  direction; see the
+  [Original bugs](https://neuromancer.github.io/wc1-re/original_bugs.html).
+- Sound effects balanced against the music and panned with the camera, and the
+  mouse wheel on the throttle.
+- A game speed choice: **Normal** (the Kilrathi Saga's 20 FPS), **Slow**
+  (16 FPS), or `[` and `]` in flight.
+- A retry after a lost mission, from its start or from where the autopilot
+  last brought you (`C`, X on a gamepad).
+- Optional extras: an enhanced renderer that draws ships at full resolution and
+  the HUD's text at double resolution, in Trov's double-resolution cockpit font
+  for English, German, Spanish and French; Super Wing Commander's flight text
+  at the screen's resolution; Smooth spaceflight; EGA colours; the
+  restored startup intro; a cockpitless view; fairer asteroid fields, as in
+  AllTinker's [WCAT](https://alltinker.itch.io/wcat); and a cheat mode.
 
 ## Fork fixes and features
 
 On top of upstream's improvements, this fork adds the following. It also
-leaves out one of upstream's changes: the hi-res HUD fonts (`--hires-hud` and
-its launcher checkbox), which `--ttf-text` replaces.
+leaves out one of upstream's changes: the hi-res HUD fonts in Wing Commander
+(`--hires-hud` and its launcher checkbox), which `--ttf-text` replaces. Super
+Wing Commander keeps its hi-res flight text. `--easier` also turns on upstream's
+fairer asteroid fields (`--fair-asteroids`).
 
 Every feature with a switch also takes `--no-<name>`, and the last of the two
 given wins. Three switches set several at once; a feature named on the command
@@ -198,7 +186,6 @@ line keeps its setting whatever the bundles say:
 | Glare: with `--enhanced`, a large backdrop sun (the red sun, the red giant, Secret Missions 2's large yellow sun) dazzles. A haze in the sun's colour lies over everything drawn in space, strong round the sun and faint well beyond it, so craft near the sun lose contrast; the cockpit, HUD and target brackets stay clear. With `--ship3d`, a ship lined up with the sun shows its dark side, rimmed by the sun's light, and a ship over the sun's disc cuts the glare by the share it covers. Follows palette fades | *enhanced*: `--glare` |
 | HDR: with `--enhanced` on a Mac with an HDR (EDR) display, light sources glow brighter than standard white while everything else keeps its usual brightness. With `--fine-backdrop`, the hot core of each backdrop sun and star; with `--glare` as well, a bloom over a large sun, brightest on its disc and falling off past its edge, which a ship over the disc dims; with `--fine-shots`, the cores of the gun bolts and their trails. The cockpit, HUD, sprites and 3D ships are unchanged. How bright depends on the display's headroom, which macOS sets from the display and its brightness setting; `--hdr=PCT` scales the extra brightness (default 100). Does nothing on other systems or on a display without headroom | *enhanced*: `--hdr` |
 | TrueType text: with `--enhanced`, the game's text is drawn at display resolution in the SPACE WING LEADER font by SFO (CC BY 3.0) instead of the 320x200 bitmap fonts. Its caps match the game font's height, condensed by up to a fifth and then made smaller so each word stays within the space the original gave it, so word wrap, alignment and boxes are unchanged. Text follows palette fades. A glyph is replaced only while the pixels the game drew for it are still on screen; anything else, including the gradient title font, accented or translated characters and FM Towns Japanese, keeps its bitmap | *enhanced*: `--ttf-text` |
-| Fair asteroids: no rocks spawned on an intercept course. The original aims some asteroids that appear in view at the spot you will reach after their flight time, so holding course means a hit; with this switch they drift like the rest of the field | *easier*: `--fair-asteroids` |
 | Fuel matters to every ship: wingmen and enemies spawn with their type's rated fuel and burn it as you do (5 a tick in flight, 200 a tick on afterburner), but the original only stopped *your* afterburner on an empty tank, so a Salthi could outrun a Scimitar by burning forever. Now any ship with an empty tank can't light its afterburner, and a burn ends the moment the tank runs dry. A full load (200,000 for Kilrathi fighters) is about 50 seconds of afterburner. Running dry does not otherwise slow a ship, as in the original | *default*: `--npc-fuel` |
 | Low enemy fuel: Kilrathi ships spawn with a quarter of their rated fuel (about 12 seconds of afterburner for a fighter), since an enemy flies one engagement while you and your wingman fly several. A dry ship whose fuel tanks are hit always explodes, as in the original | *easier*: `--low-enemy-fuel` |
 | Cockpit-less flight (`c`) fills a fullscreen display of any shape instead of sitting in a 4:3 box: on a wider display the view gains field of view at the sides, on a taller one above and below. The middle of the picture is exactly the 4:3 one, and the instruments stay in that middle block. Windowed play, the cockpit views and everything outside flight keep the original 4:3 frame; switching to or from fullscreen in flight takes effect on the next frame | *enhanced*: `--aspectless` |
@@ -211,7 +198,7 @@ line keeps its setting whatever the bundles say:
 
 For checking a change without touching the desktop, the game can run
 privately, driven by environment variables (full reference at the top of
-`src/sdl/capture.c`):
+`src/port/platform/capture.c`):
 
 | Variable | Effect |
 | --- | --- |
@@ -256,57 +243,51 @@ reconstruction errors.
 
 | Shortcut | Action |
 | --- | --- |
-| `Cmd+Enter` (macOS), `Alt+Enter` (Windows and Linux) | Toggle fullscreen |
+| `Cmd+Enter` (macOS), `Alt+Enter` (Windows, Linux) | Toggle fullscreen |
+| `Cmd+S` (macOS), `Alt+S` (Windows, Linux) | Save a screenshot: to the Desktop on macOS, else to *Wing Commander Screenshots* in Pictures |
 | `Cmd+Q` (macOS) | Quit the game |
 | `Ctrl+S` / `Ctrl+M` (spaceflight) | Toggle sound effects / music |
-| `Esc` (spaceflight) | Pause; press any key to resume |
-| `[` / `]` (spaceflight) | Slow the game down / speed it up (the frame rate, 8 to 32 FPS) |
-| Mouse wheel (spaceflight) | Increase or decrease speed |
-| Gamepad RT / LT (spaceflight) | Same as A / B: fire guns / roll and speed (missiles in the WCAT layouts) |
-| Gamepad Start (spaceflight) | Pause or resume |
-| Gamepad Back | Cycle views in spaceflight; Escape/back elsewhere |
-| Gamepad Y (`Y/N` prompts) | Confirm Yes |
-| `J` (main menu, barracks), `Ctrl+J` (spaceflight) | Calibrate the joystick, as in the original |
+| `Esc` (spaceflight) | Pause; any key resumes |
+| `[` / `]` (spaceflight) | Slow the game down / speed it up |
+| Mouse wheel (spaceflight) | Change speed |
+| Gamepad Start / Back (spaceflight) | Pause / cycle the views |
+| `J` (main menu, barracks), `Ctrl+J` (spaceflight) | Calibrate the joystick |
 
-The launcher's **Joystick** and **Keyboard and mouse** tabs show every
-binding. Click a key or mouse input to change it, or **+** to add a second one;
-changes apply when the game starts. `Esc`, and Super Wing Commander's menu
-shortcuts and in-flight computer keys, cannot be changed.
-
-In the Joystick tab's **Custom** control mode, press an input on the
-controller, or click it on the gamepad drawing, to rebind it for WC1's
-spaceflight, and point at a choice to see what it does. A button or trigger can
-take any flight key's action, cycle the views, or turn yaw into roll and pitch
-into speed while held. A stick axis or trigger can pitch, yaw, roll or change
-speed, and a stick axis can also set the throttle; any of these can be reversed.
-Custom starts from the WCAT four-button, four-axis layout. Menus keep their
-fixed buttons, and Super Wing Commander keeps the WCAT four-axis layout.
-
-The **Steam Deck** control mode (`--joystick-mode=steam-deck`) follows the
-layout shared in [#32](https://github.com/neuromancer/wc1-re/issues/32): roll
-and speed on the left stick, yaw and pitch on the right, and the D-pad on the
-navigation map, damage display, communications and target lock. The Deck's
-rear buttons mirror the D-pad: L4 up, L5 down, R4 left and R5 right; with
-Steam Input, give those directions to the rear buttons in Steam's controller
-layout. A is left free, as WC1 has no jump drive. Super Wing Commander keeps
-the WCAT four-axis layout in this mode too. In Custom, **Source** picks
-**Automatic**, **Gamepad**, **Steam Deck** or **Joystick**: Automatic follows
-the connected device, Gamepad and Steam Deck show editable drawings (the Deck's
-rear buttons share the D-pad's bindings), and Joystick lists numbered inputs
-even for a device SDL knows as a gamepad. Choosing the preset keeps the Custom
-bindings.
-
-A joystick that SDL does not know as a gamepad, such as a flight stick, is
-shown as its axes, hats and buttons by number, each lit while held, with the
-axes named where the system describes them (X axis, Z rotation, slider, rudder
-and so on). Custom rebinds its first 32 buttons, two hats and eight axes, and
-starts with the stick steering, a twist or rudder taking the other turn and its
-throttle lever setting the speed. Elsewhere its buttons stand in for the
-gamepad's: 1 for A, 2 for B, 3 for X, 4 for Y and 9 for Back, with its first
-hat as the D-pad.
+The launcher's **Joystick** and **Keyboard and mouse** tabs show every binding
+and change them. In the **Custom** control mode, any gamepad or flight stick
+input can take any flight action. The **Steam Deck / Steam Controller 2** mode
+follows the layout from [#32](https://github.com/neuromancer/wc1-re/issues/32),
+with the rear buttons mirroring the D-pad; the 2026 Steam Controller has the
+Deck's controls. The game's SDL 2 predates that controller, so play it through
+Steam Input. The **Steam Controller (2015)** mode shares the layout, with the
+right pad for yaw and pitch, A for the next target, and the grips mirroring the
+left pad's ← and →; without Steam, the game reads that controller itself.
+**Mouse turning speed** makes a stick turn no
+faster than the mouse usually does, instead of a little above the ship's
+rated speed at full push. **Gyro aiming** turns the ship as far as the
+controller turns, on top of the sticks, when the game reads a controller with a
+gyroscope itself: the Steam Deck, the 2015 Steam Controller, or a PlayStation
+or Switch controller.
 
 As in the original, a mission ends only by landing on the *Tiger's Claw*,
 ejecting, or dying; quit from the barracks menu.
+
+## Command line
+
+| Option | Effect |
+| --- | --- |
+| `--gui` | Open the launcher first |
+| `--fullscreen`, `--windowed` | Display mode |
+| `--campaign=sm1`, `sm2`, `sm15` | Start a Secret Missions campaign |
+| `--language=es`, `fr`, `ja` | Spanish, French or Japanese (FM Towns) text |
+| `--music=` and `--sound=` with `default`, `adlib` or `mt32` | Music and sound effects |
+| `--mt32-roms=DIR`, `--mt32-model=ID`, `--mt32-check` | MT-32 ROM folder and set, and a report of what the folder holds |
+| `--flight-fps=N` | Spaceflight frame rate, 8 to 32 |
+| `--enhanced`, `--hires-hud`, `--interpolate` | Enhanced renderer, hi-res HUD text, Smooth spaceflight |
+| `--joystick-mode=original`, `4button-2axis`, `4button-4axis`, `custom`, `steam-deck`, `steam-controller` | Joystick layout |
+| `--joystick-mouse-turning` | A stick turns at the mouse's speed |
+| `--gyro-aiming` | A controller's gyroscope turns the ship |
+| `--fair-asteroids` | Fewer asteroids and mines, and slower rocks aimed at the ship |
 
 ## Build from source
 
@@ -321,6 +302,14 @@ packages, CMake, Rust, and a C++20 compiler; the game is written to
 
 `make -j modern-web` builds an experimental browser version with Emscripten;
 see [web/README.md](web/README.md).
+
+On Debian and Ubuntu, the packages are:
+
+```sh
+sudo apt install build-essential cmake python3 pkg-config libsdl2-dev \
+    liblzo2-dev libfontconfig1-dev libdbus-1-dev      # make modern-gui
+sudo apt install clang lld libclang-dev ninja-build   # make (WC1.EXE)
+```
 
 ## Acknowledgements
 

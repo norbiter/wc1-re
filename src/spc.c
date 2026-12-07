@@ -963,7 +963,7 @@ unsigned int house_keep_objects(void)
                         acPreviousAttackers[obj] == 0 &&
                         aeShipSide[obj] == SIDE_KILRATHI &&
                         RandomBelowOrEqual(100) < 10) {
-                        send_message(nYourWingman, 6);
+                        send_message(nYourWingman, RADIO_PRAISE);
                     }
                     Create_explosion_debris(obj);
                     break;
@@ -1245,7 +1245,7 @@ unsigned int animate_shape(short obj)
         if (asObjectScreenXList[obj] != (short)0x8001 &&
             (type == OBJECT_TYPE_DEBRIS_WING ||
              type == OBJECT_TYPE_DEBRIS_METAL_SHEET)) {
-            PlaySfxWaveFileByNumber(13, obj, 0);
+            PlaySfxWaveFileByNumber(SOUND_DEBRIS, obj, 0);
         }
         /* fall through */
     default: {
@@ -1337,9 +1337,9 @@ unsigned int animate_object(short obj)
         if (RandomInRange(0, 3) == 0)
 #ifdef __EMSCRIPTEN__
             /* wasm traps the original's ignored fourth argument. */
-            PlaySfxWaveFileByNumber(7, obj, 0);
+            PlaySfxWaveFileByNumber(SOUND_SPARKS, obj, 0);
 #else
-            PlaySfxWaveFileByNumber(7, obj, 0, 0);
+            PlaySfxWaveFileByNumber(SOUND_SPARKS, obj, 0, 0);
 #endif
         break;
     }
@@ -1541,9 +1541,9 @@ int object_collision(short obj)
                  aeObjectClass[partner] == OBJECT_CLASS_CAPITAL_SHIP) &&
                 acLastCollisionObjects[objectIndex] != partner) {
 #ifdef __EMSCRIPTEN__
-                PlaySfxWaveFileByNumber(0x1c, obj, 0);
+                PlaySfxWaveFileByNumber(SOUND_COLLISION, obj, 0);
 #else
-                PlaySfxWaveFileByNumber(0x1c, obj, 0, 0);
+                PlaySfxWaveFileByNumber(SOUND_COLLISION, obj, 0, 0);
 #endif
                 acLastCollisionObjects[partner] =
                     obj;
